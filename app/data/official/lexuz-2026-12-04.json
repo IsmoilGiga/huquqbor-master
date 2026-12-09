@@ -1,0 +1,125 @@
+{
+  "checked_on": "2026-12-04",
+  "acts": [
+    {
+      "id": "111181",
+      "lang": "ru",
+      "area": "business",
+      "title": "Гражданский кодекс Республики Узбекистан (часть первая)",
+      "short_title": "ГК Узбекистана, часть I",
+      "version_url": "https://lex.uz/docs/111181?ONDATE=12.09.2026",
+      "valid_from": "2026-09-12",
+      "valid_to": "2027-01-28",
+      "articles": [
+        {
+          "number": "354",
+          "anchor": "162701",
+          "title": "Свобода договора",
+          "text": "Граждане и юридические лица свободны в заключении договора.\nПонуждение к заключению договора не допускается, за исключением случаев, когда обязанность заключить договор предусмотрена настоящим Кодексом, иным законом или принятым обязательством.\nСтороны могут заключить договор и не предусмотренный законодательством.\nСтороны могут заключить договор, в котором содержатся элементы различных договоров (смешанный договор). К отношениям сторон по смешанному договору применяются правила о договорах, элементы которых содержатся в смешанном договоре, если иное не вытекает из соглашения сторон или существа смешанного договора.\nУсловия договора определяются по усмотрению сторон, кроме случаев, когда содержание соответствующего условия предписано законодательством.\nВ случаях, когда условие договора предусмотрено нормой, которая применяется постольку, поскольку соглашением сторон не установлено иное (диспозитивная норма), стороны могут своим соглашением исключить ее применение либо установить условие, отличное от предусмотренного в ней. При отсутствии такого соглашения условие договора определяется диспозитивной нормой.\nЕсли условие договора не определено сторонами или диспозитивной нормой, соответствующие условия определяются обычаями делового оборота, применимыми к отношениям сторон."
+        },
+        {
+          "number": "360",
+          "anchor": "162735",
+          "title": "Договор присоединения",
+          "text": "Договором присоединения признается договор, условия которого определены одной из сторон в формулярах или иных стандартных формах и могли быть приняты другой стороной не иначе как путем присоединения к предложенному договору в целом.\nПрисоединившаяся к договору сторона вправе потребовать расторжения или изменения договора, если договор присоединения хотя и не противоречит законодательству, но лишает эту сторону прав, обычно предоставляемых по договорам такого вида, исключает или ограничивает ответственность другой стороны за нарушение обязательств либо содержит другие явно обременительные для присоединившейся стороны условия, которые она, исходя из своих интересов, не приняла бы при наличии у нее возможности участвовать в определении условий договора.\nПри наличии обстоятельств, предусмотренных в части второй настоящей статьи, требование о расторжении или об изменении договора, предъявленное стороной, присоединившейся к договору в связи с осуществлением своей предпринимательской деятельности, не подлежит удовлетворению, если присоединившаяся сторона знала или должна была знать, на каких условиях заключает договор."
+        }
+      ]
+    },
+    {
+      "id": "-111189",
+      "lang": "uz",
+      "area": "business",
+      "title": "Oʻzbekiston Respublikasining Fuqarolik kodeksi (birinchi qism)",
+      "short_title": "Fuqarolik kodeksi, I qism",
+      "version_url": "https://lex.uz/docs/-111189?ONDATE=12.09.2026+01",
+      "valid_from": "2026-09-12",
+      "valid_to": "2027-01-28",
+      "articles": [
+        {
+          "number": "354",
+          "anchor": "-155463",
+          "title": "Shartnoma tuzish erkinligi",
+          "text": "Fuqarolar va yuridik shaxslar shartnoma tuzishda erkindirlar.\nShartnoma tuzishga majbur qilishga yoʻl qoʻyilmaydi, shartnoma tuzish burchi ushbu Kodeksda, boshqa qonunda yoki olingan majburiyatda nazarda tutilgan hollar bundan mustasno.\nTaraflar qonunchilikda nazarda tutilmagan shartnomani ham tuzishlari mumkin.\nTaraflar turli shartnomalarning elementlarini oʻz ichiga oladigan shartnoma (aralash shartnoma) tuzishlari mumkin. Aralash shartnoma boʻyicha taraflarning munosabatlariga, agar taraflarning kelishuvidan yoki aralash shartnomaning mohiyatidan boshqacha tartib anglashilmasa, elementlari aralash shartnomada boʻlgan shartnomalar toʻgʻrisidagi qoidalar qoʻllaniladi.\nShartnomaning shartlari taraflarning xohishi bilan belgilanadi, tegishli shartning mazmuni qonunchilikda koʻrsatib qoʻyilgan hollar bundan mustasno.\nShartnomaning sharti taraflar kelishuvida boshqacha tartib belgilab qoʻyilmaganligi tufayli qoʻllaniladigan norma (dispozitiv norma)da nazarda tutilgan hollarda taraflar oʻzaro kelishib, uning qoʻllanishini bekor qilishlari yoki unda nazarda tutilganidan boshqacha shartni belgilashlari mumkin. Bunday kelishuv boʻlmaganda shartnomaning sharti dispozitiv norma bilan belgilanadi.\nAgar shartnoma shartlari taraflar yoki dispozitiv norma bilan belgilab qoʻyilgan boʻlmasa, tegishli shartlar taraflar oʻrtasidagi munosabatlarga nisbatan qoʻllanilishi mumkin boʻlgan ish muomalasi odatlari bilan belgilanadi."
+        },
+        {
+          "number": "360",
+          "anchor": "-155580",
+          "title": "Qoʻshilish shartnomasi",
+          "text": "Shartlarini taraflardan biri formulyarlar yoki boshqa standart shakllarda taʼriflagan hamda ikkinchi taraf faqat taklif qilingan shartnomaga butunlay qoʻshilish yoʻli bilan qabul qilishi mumkin boʻlgan shartnoma qoʻshilish shartnomasi deyiladi.\nAgar qoʻshilish shartnomasi garchi qonunchilikka zid boʻlmasa-da, biroq qoʻshiluvchi tarafni odatda ana shunday turdagi shartnomalar asosida beriladigan huquqlardan mahrum etsa, ikkinchi tarafning majburiyatlarni buzganlik uchun javobgarligini istisno etsa yoki cheklasa yoxud unda qoʻshilgan taraf uchun ochiqdan-ochiq ogʻir boʻlgan, bu tarafda shartnoma shartlarini belgilashda qatnashish imkoniyati boʻlganida u oʻzining manfaatlarini koʻzlab qabul qilmaydigan shartlar yozib qoʻyilgan boʻlsa, shartnomaga qoʻshilgan taraf shartnomani bekor qilishni yoki oʻzgartirishni talab qilishga haqli.\nUshbu moddaning ikkinchi qismida nazarda tutilgan holatlar mavjud boʻlganida oʻz tadbirkorlik faoliyatini amalga oshirishi munosabati bilan shartnomaga qoʻshilgan taraf qanday shartlar asosida shartnoma tuzayotganligini bilgan yoki bilishi lozim boʻlgan boʻlsa, shartnomaga qoʻshilgan tarafning shartnomani bekor qilish yoki oʻzgartirish haqida qoʻygan talabi qondirilmaydi."
+        }
+      ]
+    },
+    {
+      "id": "6257291",
+      "lang": "ru",
+      "area": "labor",
+      "title": "Трудовой кодекс Республики Узбекистан",
+      "short_title": "ТК Узбекистана",
+      "version_url": "https://lex.uz/docs/6257291?ONDATE=13.11.2026",
+      "valid_from": "2026-11-13",
+      "valid_to": null,
+      "articles": [
+        {
+          "number": "106",
+          "anchor": "6260368",
+          "title": "Форма трудового договора",
+          "text": "Трудовой договор заключается в письменной (бумажной или электронной) форме в количестве не менее двух экземпляров, имеющих одинаковую силу, каждый из которых подписывается сторонами.\nТрудовой договор в электронной форме оформляется в межведомственном аппаратно-программном комплексе «Единая национальная система труда» в порядке, установленном законодательством.\nКаждый из экземпляров трудового договора скрепляется подписями работника и должностного лица, обладающего правом приема на работу.\nПри наличии у работодателя печати подпись должностного лица на всех экземплярах трудового договора заверяется печатью.\nОдин экземпляр трудового договора передается работнику, другой (другие) хранится (хранятся) у работодателя. Получение работником экземпляра трудового договора подтверждается отдельной подписью работника о получении экземпляра трудового договора на экземпляре трудового договора, хранящемся у работодателя.\nВ трудовом договоре указываются его реквизиты, предусмотренные статьей 107 настоящего Кодекса.\nВ целях оказания практической помощи работодателям и работникам в заключении трудовых договоров Кабинетом Министров Республики Узбекистан по согласованию с Республиканской трехсторонней комиссией по социально-трудовым вопросам разрабатываются примерные формы трудовых договоров, носящие рекомендательный характер."
+        },
+        {
+          "number": "128",
+          "anchor": "6260797",
+          "title": "Фактическое допущение работника к работе",
+          "text": "Фактическое допущение работника к работе должностным лицом, обладающим правом приема на работу, либо с его ведома считается заключением трудового договора со дня начала работы независимо от того, был ли прием на работу надлежащим образом оформлен.\nПредусмотренное частью первой настоящей статьи фактическое допущение работника к работе не освобождает работодателя от обязанности надлежащим образом оформить прием работника на работу.\nПри фактическом допущении к работе работодатель обязан в трехдневный срок с момента начала работы оформить индивидуальное трудовое отношение с работником путем заключения трудового договора и издания приказа о приеме работника на работу.\nЕсли физическое лицо было фактически допущено к работе работником, не уполномоченным на то работодателем, и работодатель или его уполномоченный представитель отказывается признать отношения, возникшие между лицом, фактически допущенным к работе, и данным работодателем, индивидуальными трудовыми отношениями (заключить с лицом, фактически допущенным к работе, трудовой договор, издать приказ о приеме на работу), то работодатель, в интересах которого была выполнена работа, обязан оплатить такому физическому лицу фактически отработанное им время (выполненную работу) исходя из тарифной ставки (оклада), установленной за выполнение работы соответствующей сложности (квалификации)."
+        },
+        {
+          "number": "253",
+          "anchor": "6263982",
+          "title": "Сроки выплаты заработной платы",
+          "text": "Сроки выплаты работникам заработной платы устанавливаются в коллективном договоре или локальном акте, а при их отсутствии — в трудовом договоре, и не могут быть реже одного раза в каждые полмесяца. Месячная заработная плата выплачивается работникам с разделением на две части (авансом и в размере остальной части) с перерывом, как правило, не более шестнадцати дней.\nКабинетом Министров Республики Узбекистан могут быть определены отдельные категории работников, заработная плата которым выплачивается один раз в месяц.\nПри совпадении дня выплаты заработной платы с выходным днем или праздничным нерабочим днем заработная плата выплачивается накануне этих дней.\nСвоевременность выплаты и размер, причитающийся работнику заработной платы, не могут быть поставлены в зависимость от осуществления других платежей и их очередности.\nРаботодатель обязан по запросу работника информировать его о начислениях и удержаниях, произведенных работодателем при расчете заработной платы работника.\nРаботодатель несет перед работником материальную ответственность за задержку выплаты заработной платы в размере, установленном статьей 333 настоящего Кодекса."
+        },
+        {
+          "number": "333",
+          "anchor": "6265328",
+          "title": "Материальная ответственность работодателя за задержку выплаты заработной платы и других выплат, причитающихся работнику",
+          "text": "При нарушении работодателем срока выплаты заработной платы, оплаты отпуска, выплат при прекращении трудового договора и (или) других выплат, причитающихся работнику, работодатель обязан выплатить их с уплатой процентов (денежной компенсации) исходя из действующей в это время ставки рефинансирования Центрального банка Республики Узбекистан за каждый день задержки, начиная со следующего дня после срока выплаты по день фактического расчета включительно.\nРазмер причитающейся работнику денежной компенсации устанавливается в размере десяти процентов от ставки рефинансирования Центрального банка Республики Узбекистан.\nРазмер выплачиваемой работнику денежной компенсации, установленной частью второй настоящей статьи, может быть повышен коллективным договором, локальным актом или трудовым договором. Обязанность выплаты указанной денежной компенсации возникает независимо от наличия вины работодателя в задержке выплаты заработной платы или других выплат, причитающихся работнику."
+        }
+      ]
+    },
+    {
+      "id": "-6257288",
+      "lang": "uz",
+      "area": "labor",
+      "title": "Oʻzbekiston Respublikasining Mehnat kodeksi",
+      "short_title": "Mehnat kodeksi",
+      "version_url": "https://lex.uz/docs/-6257288?ONDATE=13.11.2026",
+      "valid_from": "2026-11-13",
+      "valid_to": null,
+      "articles": [
+        {
+          "number": "106",
+          "anchor": "-6260169",
+          "title": "Mehnat shartnomasining shakli",
+          "text": "Mehnat shartnomasi bir xil kuchga ega boʻlgan kamida ikki nusxada yozma (qogʻozda yoki elektron) shaklda tuzilib, ularning har biri taraflar tomonidan imzolanadi.\nElektron shakldagi mehnat shartnomasi qonunchilikda belgilangan tartibda “Yagona milliy mehnat tizimi” idoralararo dasturiy-apparat majmuida rasmiylashtiriladi.\nMehnat shartnomasining har bir nusxasi xodimning va ishga qabul qilish huquqiga ega boʻlgan mansabdor shaxsning imzolari bilan mustahkamlanadi.\nIsh beruvchida muhr mavjud boʻlgan taqdirda mansabdor shaxsning mehnat shartnomasining barcha nusxalaridagi imzosi muhr bilan tasdiqlanadi.\nMehnat shartnomasining bir nusxasi xodimga beriladi, boshqasi (boshqalari) ish beruvchida saqlanadi. Mehnat shartnomasining nusxasi xodim tomonidan olinganligi ish beruvchida saqlanadigan mehnat shartnomasi nusxasidagi xodim mehnat shartnomasining nusxasini olganligi toʻgʻrisidagi alohida imzosi bilan tasdiqlanadi.\nMehnat shartnomasida shartnomaning ushbu Kodeksning 107-moddasida nazarda tutilgan rekvizitlari koʻrsatiladi.\nIsh beruvchilar va xodimlarga mehnat shartnomalarini tuzishda amaliy yordam koʻrsatish maqsadida Oʻzbekiston Respublikasi Vazirlar Mahkamasi tomonidan Ijtimoiy-mehnat masalalari boʻyicha respublika uch tomonlama komissiyasi bilan kelishuvga koʻra tavsiyaviy xususiyatga ega boʻlgan mehnat shartnomalarining namunaviy shakllari ishlab chiqiladi."
+        },
+        {
+          "number": "128",
+          "anchor": "-6260613",
+          "title": "Xodimni haqiqatda ishga qoʻyish",
+          "text": "Ishga qabul qilish huquqiga ega boʻlgan mansabdor shaxs tomonidan yoxud uning ruxsati bilan xodimni haqiqatda ishga qoʻyish, ishga qabul qilish lozim darajada rasmiylashtirilganligidan yoki rasmiylashtirilmaganligidan qatʼi nazar, mehnat shartnomasini ish boshlangan kundan eʼtiboran tuzish deb hisoblanadi.\nUshbu moddaning birinchi qismida nazarda tutilgan xodimni haqiqatda ishga qoʻyish ish beruvchini xodimning ishga qabul qilinishini lozim darajada rasmiylashtirish majburiyatidan ozod etmaydi.\nHaqiqatda ishga qoʻyilganda ish beruvchi ish boshlangan kundan eʼtiboran uch kunlik muddatda mehnat shartnomasini tuzish va xodimni ishga qabul qilish toʻgʻrisida buyruq chiqarish orqali xodim bilan yakka tartibdagi mehnat munosabatini rasmiylashtirishi shart.\nAgar jismoniy shaxs ish beruvchi bunga vakolat bermagan xodim tomonidan haqiqatda ishga qoʻyilgan boʻlsa hamda ish beruvchi yoki uning vakolatli vakili haqiqatda ishga qabul qilingan shaxs va ushbu ish beruvchi oʻrtasida yuzaga kelgan munosabatlarni yakka tartibdagi mehnatga oid munosabatlar deb tan olishni (haqiqatda ishga qoʻyilgan shaxs bilan mehnat shartnomasini tuzishni, ishga qabul qilish toʻgʻrisida buyruq chiqarishni) rad etayotgan boʻlsa, manfaatlarini koʻzlab ish bajarilgan ish beruvchi bunday jismoniy shaxsga u haqiqatda ishlagan vaqt (bajargan ishi) uchun tegishli murakkablikdagi (malakadagi) ishni bajarganlik uchun belgilangan tarif stavkasidan (maoshdan) kelib chiqib haq toʻlashi shart."
+        },
+        {
+          "number": "253",
+          "anchor": "-6263813",
+          "title": "Ish haqini toʻlash muddatlari",
+          "text": "Xodimlarga ish haqi toʻlash muddatlari jamoa shartnomasida yoki ichki hujjatda, ular mavjud boʻlmaganda esa mehnat shartnomasida shart qilib koʻrsatilgan muddatlarda belgilanadi va har yarim oyda bir martadan kam boʻlishi mumkin emas. Xodimlarga oylik ish haqi, qoida tariqasida, oʻn olti kundan koʻp boʻlmagan tanaffus bilan ikki qismga boʻlingan holda (boʻnakda va qolgan qismi miqdorida) toʻlanadi.\nOʻzbekiston Respublikasi Vazirlar Mahkamasi tomonidan ish haqi oyiga bir marta toʻlanadigan xodimlarning ayrim toifalari belgilanishi mumkin.\nIsh haqi toʻlanadigan kun dam olish kuniga yoki ishlanmaydigan bayram kuniga toʻgʻri kelib qolganda ish haqi ushbu kunlar arafasida toʻlanadi.\nXodimga tegishli boʻlgan ish haqining oʻz vaqtida toʻlanishi va miqdori boshqa toʻlovlarni amalga oshirishga hamda ularning navbatiga bogʻliq qilib qoʻyilmasligi kerak.\nIsh beruvchi xodimning soʻroviga koʻra uni ish beruvchi tomonidan xodimning ish haqini hisob-kitob qilish chogʻida amalga oshirilgan hisoblashlar va ushlab qolishlar toʻgʻrisida xabardor qilishi shart.\nIsh beruvchi ish haqini toʻlash kechiktirilganligi uchun xodim oldida ushbu Kodeksning 333-moddasida belgilangan miqdorda moddiy javobgar boʻladi."
+        },
+        {
+          "number": "333",
+          "anchor": "-6265195",
+          "title": "Xodimga ish haqi toʻlashni va unga toʻlanishi lozim boʻlgan boshqa toʻlovlarni kechiktirganlik uchun ish beruvchining moddiy javobgarligi",
+          "text": "Ish beruvchi ish haqini, taʼtil toʻlovlarini, mehnat shartnomasi bekor qilingandagi toʻlovlarni va (yoki) xodimga toʻlanishi lozim boʻlgan boshqa toʻlovlarni toʻlash muddatini buzgan taqdirda, ularni toʻlov muddatidan keyingi kundan eʼtiboran to haqiqatda hisob-kitob qilingan kunni oʻz ichiga olgan muddatgacha har bir kechiktirilgan kun uchun Oʻzbekiston Respublikasi Markaziy bankining oʻsha vaqtda amalda boʻlgan qayta moliyalashtirish stavkasidan kelib chiqqan holda foizlar (pulli kompensatsiya) bilan birga toʻlashi shart.\nXodimga toʻlanishi lozim boʻlgan pulli kompensatsiyaning miqdori Oʻzbekiston Respublikasi Markaziy banki qayta moliyalash stavkasining oʻn foizi miqdorida belgilanadi.\nUshbu moddaning ikkinchi qismida belgilangan, xodimga toʻlanadigan pulli kompensatsiyaning miqdori jamoa shartnomasi, ichki hujjat yoki mehnat shartnomasi bilan oshirilishi mumkin. Mazkur pulli kompensatsiyani toʻlash majburiyati ish beruvchining oylik ish haqini yoki xodimga toʻlanishi lozim boʻlgan boshqa toʻlovlarni toʻlashning kechiktirilishida aybi bor-yoʻqligidan qatʼi nazar yuzaga keladi."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.venv/
+.env
+db.sqlite3
+media/
+staticfiles/
+.pytest_cache/
+.idea/workspace.xml
+backend/
+templates/node_modules/
+
+# Project exclude paths
+/templates/dist/
