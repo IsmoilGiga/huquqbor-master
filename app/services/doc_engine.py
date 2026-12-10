@@ -110,17 +110,29 @@ def count_pages(mime: str, data: bytes) -> int:
 # ------------------------------------------------------------------ AI-05 matn va OCR
 def docx_text(data: bytes) -> str:
     import docx
+    from docx.table import Table
     d = docx.Document(io.BytesIO(data))
-    parts = [p.text for p in d.paragraphs]
-    for table in d.tables:
-        for row in table.rows:
-            parts.append(" | ".join(c.text for c in row.cells))
+    parts = []
+    blocks = d.iter_inner_content() if hasattr(d, "iter_inner_content") else [*d.paragraphs, *d.tables]
+    for block in blocks:
+        if isinstance(block, Table):
+            parts.extend(" | ".join(c.text for c in row.cells) for row in block.rows)
+        else:
+            parts.append(block.text)
     return "\n".join(parts)
 
 
 def _ocr_langs() -> str:
     try:
         import pytesseract
+        if not shutil.which("tesseract"):
+            import os
+            from pathlib import Path
+            for root in ("ProgramFiles", "LOCALAPPDATA"):
+                exe = Path(os.environ.get(root, "")) / "Tesseract-OCR" / "tesseract.exe"
+                if exe.is_absolute() and exe.is_file():
+                    pytesseract.pytesseract.tesseract_cmd = str(exe)
+                    break
         available = set(pytesseract.get_languages(config=""))
     except Exception:
         return "eng"
@@ -159,7 +171,10 @@ def extract(mime: str, data: bytes) -> tuple[list[str], list[float]]:
         reader = PdfReader(io.BytesIO(data))
         pages, confs = [], []
         for i, page in enumerate(reader.pages):
-            text = (page.extract_text() or "").strip()
+            try:
+                text = (page.extract_text() or "").strip()
+            except Exception:
+                text = ""
             if len(text) >= 20:
                 pages.append(text)
                 confs.append(1.0)
@@ -168,9 +183,11 @@ def extract(mime: str, data: bytes) -> tuple[list[str], list[float]]:
                 import pypdfium2 as pdfium
                 pdf = pdfium.PdfDocument(data)
                 img = pdf[i].render(scale=2.2).to_pil()
-                text, conf = ocr_image(img)
+                scanned, conf = ocr_image(img)
+                if len(scanned.strip()) > len(text):
+                    text = scanned
             except Exception:
-                text, conf = "", 0.0
+                conf = 0.0
             pages.append(text)
             confs.append(round(conf, 3))
         return pages, confs
@@ -180,11 +197,12 @@ def extract(mime: str, data: bytes) -> tuple[list[str], list[float]]:
         return chunks, [1.0] * len(chunks)
     if mime.startswith("image/"):
         from PIL import Image
-        img = Image.open(io.BytesIO(data))
+        from PIL import ImageOps
+        img = ImageOps.exif_transpose(Image.open(io.BytesIO(data)))
         text, conf = ocr_image(img)
         return [text], [round(conf, 3)]
     if mime == "text/plain":
-        return [data.decode("utf-8")], [1.0]
+        return [data.decode("utf-8-sig")], [1.0]
     return [""], [0.0]
 
 
@@ -248,16 +266,16 @@ RULES = [
          "Shartnomani bir tomon o'z xohishi bilan bekor qilishi yoki o'zgartirishi mumkin. Bu sizni kutilmagan "
          "holatda qoldirishi mumkin.",
          "Ikkala tomon uchun teng shart va kamida 30 kunlik yozma ogohlantirishni talab qiling.",
-         [r"bir\s+tomonlama\s+(tartibda\s+)?(bekor|to'xtat|o'zgartir|rad)", r"в\s+одностороннем\s+порядке"],
+         [r"bir\s+tomonlama\s+(tartibda\s+)?(bekor|to'xtat|o'zgartir|rad)", r"в\s+одностороннем\s+порядке\s+(?:отказ|расторг|прекрат|отмен)"],
          norm_query="shartnomani bir tomonlama bekor qilish"),
     Rule("unilateral_price", "high", "Narxni bir tomonlama o'zgartirish",
          "Narx yoki tarif bir tomon qaroriga ko'ra o'zgarishi mumkin.",
          "Narx o'zgarishi faqat yozma kelishuv bilan bo'lishini yozing.",
-         [r"narx\w*.{0,60}(bir\s+tomonlama|o'z\s+xohishi)", r"(изменить|изменять)\s+цен\w*.{0,40}одностороннем"]),
+         [r"narx\w*.{0,60}(bir\s+tomonlama|o'z\s+xohishi)", r"(изменить|изменять)\s+цен\w*.{0,40}одностороннем", r"одностороннем\s+порядке\s+(?:измен\w*|повыс\w*)\s+(?:цен|стоимост)"]),
     Rule("penalty", "medium", "Jarima yoki penya",
          "Majburiyat kechiksa jarima (penya) undiriladi. Miqdori va yuqori chegarasini tekshiring.",
          "Penya kunlik miqdori va umumiy chegarasi (masalan, 10% dan oshmasin) aniq yozilsin; ikki tomon uchun teng bo'lsin.",
-         [r"(jarima|penya|neustoyka|неустойк|пен[яи]|штраф)"], norm_query="neustoyka penya jarima"),
+         [r"(jarima|penya|neustoyka|неустойк|пен(?:я|и|ю|ей|ям|ями|ях)\b|штраф)"], norm_query="neustoyka penya jarima"),
     Rule("prepayment", "medium", "To'liq oldindan to'lov",
          "To'lov xizmat yoki tovar olinmasdan oldin to'liq amalga oshiriladi — bajarilmasa pulni qaytarish qiyinlashadi.",
          "Bosqichma-bosqich to'lov yoki bajarilgandan keyin to'lov shartini kiriting.",
@@ -265,7 +283,7 @@ RULES = [
     Rule("liability_limit", "medium", "Javobgarlikdan ozod qilish",
          "Bir tomon zarar uchun javobgar bo'lmasligi yozilgan.",
          "Javobgarlik cheklovi ikki tomon uchun teng va qonun doirasida bo'lsin.",
-         [r"javobgar\s+(bo'lmaydi|emas)", r"javobgarlikdan\s+ozod", r"не\s+несет\s+ответственност"]),
+         [r"javobgar\s+(bo'lmaydi|emas)", r"javobgarlikdan\s+ozod", r"не\s+нес[её]т\s+ответственност", r"ответственност\w*\s+не\s+нес[её]т"]),
     Rule("auto_renewal", "medium", "Avtomatik uzaytirish",
          "Shartnoma muddati avtomatik uzayadi — bekor qilish muddatini o'tkazib yuborish xavfi bor.",
          "Uzaytirishdan oldin xabardor qilish va bekor qilish tartibini aniqlang; muddatni kalendarga qo'shing.",
@@ -378,14 +396,14 @@ def _next_monthly(day: int, today: date) -> date:
         m += 1
         if m > 12:
             y, m = y + 1, 1
-    return date(y, m, min(day, cal.monthrange(y, m)[1]))
+    return date(y, m, max(1, min(day, cal.monthrange(y, m)[1])))
 
 
 def extract_obligations(text: str, today: date | None = None) -> list[dict]:
     today = today or date.today()
     clauses = split_clauses(text)
     out = []
-    for m in re.finditer(r"[^.\n]+", text):
+    for m in re.finditer(r"(?:[^.\n]|(?<=\d)\.(?=\d))+", text):
         sent = m.group(0).strip()
         norm = normalize(sent)
         if len(sent) < 15 or not re.search(OBLIG_VERBS, norm):

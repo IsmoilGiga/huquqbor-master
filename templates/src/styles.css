@@ -344,16 +344,7 @@ table.t { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
 @media (max-width: 700px) { .band-sos { grid-template-columns: 1fr; padding: 24px; } .band-sos .big { font-size: 3.4rem; } }
 .footer { border-top: 1px solid var(--rule); padding: 36px 0 56px; color: var(--ink-3); font-size: var(--fs-sm); background: var(--surface); }
 
-/* ---------- lawyer card ---------- */
-.lawyer { display: grid; grid-template-columns: auto 1fr auto; gap: 16px; padding: 18px 20px; align-items: start; }
-.lawyer + .lawyer { border-top: 1px solid var(--rule); }
-.lawyer h3 { font-size: var(--fs-lg); }
-.lawyer .reasons { margin: 8px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: var(--fs-xs); color: var(--ink-2); }
-.lawyer .reasons li::before { content: "✓"; color: var(--ok); margin-right: 5px; font-weight: 700; }
-.lawyer .price { text-align: right; }
-.lawyer .price b { font: 700 var(--fs-lg) var(--serif); display: block; }
 .ad-tag { font-size: 11px; padding: 2px 7px; border-radius: 4px; background: #FFF3D6; color: var(--warn); border: 1px solid #F5DDA3; font-weight: 600; }
-@media (max-width: 700px) { .lawyer { grid-template-columns: auto 1fr; } .lawyer .price { grid-column: 1 / -1; text-align: left; display: flex; gap: 10px; align-items: center; justify-content: space-between; } }
 
 .slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px; }
 .slot { border: 1px solid var(--rule-2); background: var(--surface); border-radius: 9px; padding: 8px 0; text-align: center;
@@ -397,9 +388,8 @@ table.t { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
 
 /* ---------- documents ---------- */
 .doc-view { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(320px, .8fr); gap: 20px; align-items: start; }
-.doc-view.catalog { grid-template-columns: 280px minmax(0, 1fr); }
-@media (max-width: 900px) { .doc-view, .doc-view.catalog { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 1100px) and (min-width: 901px) { .doc-view:not(.catalog) { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 900px) { .doc-view { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 1100px) and (min-width: 901px) { .doc-view { grid-template-columns: minmax(0, 1fr); } }
 .paper-text { font-family: var(--serif); line-height: 1.75; white-space: pre-wrap; padding: 28px 32px; font-size: .98rem; max-height: 75vh; overflow: auto; }
 .paper-text mark { background: #FFE7A8; padding: 1px 0; border-radius: 3px; cursor: pointer; }
 .paper-text mark.high { background: #FBD0CC; }

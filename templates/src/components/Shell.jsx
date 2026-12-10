@@ -190,7 +190,9 @@ export function PublicLayout() {
   const loc = useLocation();
   const to = ready && user ? cabinetPath(loc.pathname, user) : null;
   if (to) return <Navigate to={to + loc.search} replace />;
-  return (<><PublicHeader /><Outlet /><Footer /></>);
+  // The directory keeps its footer inside the scrollable results.
+  const directory = /^\/lawyers\/?$/i.test(loc.pathname);
+  return (<><PublicHeader /><Outlet />{!directory && <Footer />}</>);
 }
 
 export function Footer() {

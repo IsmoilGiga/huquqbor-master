@@ -1,5 +1,7 @@
 import LawyerAvatar from "../../components/LawyerAvatar";
-import { useMemo, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Footer } from "../../components/Shell";
+import "./Lawyers.css";
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { BadgeCheck, Clock, Info, MapPin, ShieldCheck, SlidersHorizontal, Star, Video } from "lucide-react";
 import { Stamp } from "../../components/brand";
@@ -14,27 +16,76 @@ const AREA_OPTS = ["labor", "family", "housing", "consumer", "business", "crimin
 
 function LawyerRow({ l, base }) {
   const t = useT();
+  const profile = base + "/" + l.id;
   return (
-    <div className="lawyer">
-      <LawyerAvatar provider={l} size={72} />
-      <div className="grow">
-        <div className="row" style={{ "--gap": "8px" }}>
-          <h3><Link to={`${base}/${l.id}`} style={{ color: "inherit", textDecoration: "none" }}>{t(l.name)}</Link></h3>
+    <article className="directory-card panel">
+      <div className="directory-identity">
+        <LawyerAvatar provider={l} size={76} />
+        <div className="directory-name">
+          <h3><Link to={profile}>{t(l.name)}</Link></h3>
+          <div className="directory-rating small">
+            <span><Star size={15} aria-hidden />{l.rating || "—"}</span>
+            <span>{t("Sharhlar")} · {l.reviews_count ?? 0}</span>
+            <span>{t("Tajriba (yil)")} · {l.experience_years}</span>
+          </div>
+        </div>
+      </div>
+      <div className="directory-details">
+        <div className="directory-badges">
           <Badge tone="ok" icon={BadgeCheck}>{t("Tasdiqlangan")}</Badge>
           {l.is_demo && <Badge>{t("Namuna profil")}</Badge>}
           {l.is_ad && <span className="ad-tag">{t("Reklama")}</span>}
           {l.accepts_urgent && <Badge tone="danger">{t("Shoshilinch qabul")}</Badge>}
         </div>
-        <div className="muted small" style={{ marginTop: 2 }}>{t(l.provider_type_label)} · {t(l.formation)} · {l.experience_years} {t("yil tajriba")}</div>
-        <p style={{ marginTop: 6 }}>{t(l.headline)}</p>
-        {l.reasons?.length > 0 && <ul className="reasons" aria-label={t("Nega tavsiya qilindi")}>{l.reasons.map((r) => <li key={r}>{t(r)}</li>)}</ul>}
+        <p className="small muted">{[l.provider_type_label, l.formation].filter(Boolean).map(value => t(value)).join(" · ")}</p>
+        {l.headline && <p>{t(l.headline)}</p>}
+        {l.reasons?.length > 0 && <ul className="directory-reasons" aria-label={t("Nega tavsiya qilindi")}>
+          {l.reasons.map(r => <li key={r}>{t(r)}</li>)}
+        </ul>}
       </div>
-      <div className="price">
-        <div className="small muted">★ {l.rating || "—"} · {l.reviews_count} {t("sharh")}</div>
-        <b>{money(l.min_price)}</b>
-        <span className="xs muted">{t("dan")} · {l.next_slot ? `${t("bo'sh")}: ${d(l.next_slot)} ${hm(l.next_slot)}` : t("bo'sh vaqt yo'q")}</span>
-        <Link to={`${base}/${l.id}`} className="btn primary sm" style={{ marginTop: 8 }}>{t("Vaqt tanlash")}</Link>
+      <div className="directory-booking">
+        <div className="directory-terms">
+          <strong>{l.min_price == null ? "—" : t("{p}dan", { p: money(l.min_price) })}</strong>
+          <div className="directory-time small">
+            <Clock size={16} aria-hidden />
+            {l.next_slot ? <div>{t("Eng yaqin bo'sh vaqt")}<time dateTime={l.next_slot}>{d(l.next_slot)} · {hm(l.next_slot)}</time></div> : t("Bo'sh vaqt yo'q")}
+          </div>
+        </div>
+        <Link to={profile} className="btn primary">{t("Vaqt tanlash")}</Link>
       </div>
+    </article>
+  );
+}
+
+function DirectoryFields({ f, set, cp, setCp }) {
+  const t = useT();
+  const id = useId();
+  return (
+    <div className="directory-fields">
+      <Field htmlFor={id + "-area"} label={t("Soha")}>
+        <select id={id + "-area"} className="select" value={f.area || ""} onChange={(e) => set("area", e.target.value)}>
+          <option value="">{t("Hammasi")}</option>
+          {AREA_OPTS.map((a) => <option key={a} value={a}>{t(AREAS[a])}</option>)}
+        </select>
+      </Field>
+      <Field htmlFor={id + "-lang"} label={t("Til")}>
+        <select id={id + "-lang"} className="select" value={f.lang || ""} onChange={(e) => set("lang", e.target.value)}>
+          <option value="">{t("Hammasi")}</option>{Object.entries(LANGS).map(([k, v]) => <option key={k} value={k}>{t(v)}</option>)}
+        </select>
+      </Field>
+      <Field htmlFor={id + "-region"} label={t("Hudud")}>
+        <select id={id + "-region"} className="select" value={f.region || ""} onChange={(e) => set("region", e.target.value)}>
+          <option value="">{t("Hammasi")}</option>{["Toshkent", "Toshkent viloyati", "Samarqand"].map((r) => <option key={r} value={r}>{t(r)}</option>)}
+        </select>
+      </Field>
+      <Field htmlFor={id + "-price"} label={t("Narx (so'mgacha)")}>
+        <input id={id + "-price"} className="input" inputMode="numeric" value={f.price_max || ""} onChange={(e) => set("price_max", e.target.value.replace(/\D/g, ""))} placeholder="300000" />
+      </Field>
+      <label className="check"><input type="checkbox" checked={f.available === "1"} onChange={(e) => set("available", e.target.checked ? "1" : "")} />{t("48 soat ichida bo'sh vaqti bor")}</label>
+      <label className="check"><input type="checkbox" checked={f.urgent === "1"} onChange={(e) => set("urgent", e.target.checked ? "1" : "")} />{t("Shoshilinch qabul qiladi")}</label>
+      <Field htmlFor={id + "-other"} label={t("Qarshi taraf (ixtiyoriy)")} hint={t("Bu taraf bilan bog'liq advokatlar ro'yxatdan chiqariladi.")}>
+        <input id={id + "-other"} className="input" value={cp} onChange={(e) => setCp(e.target.value)} placeholder={t("Masalan: Ofis Servis MChJ")} />
+      </Field>
     </div>
   );
 }
@@ -43,78 +94,97 @@ export function LawyersCatalog() {
   const t = useT();
   const [sp, setSp] = useSearchParams();
   const loc = useLocation();
-  const base = loc.pathname.startsWith("/app") ? "/app/lawyers" : "/lawyers";
+  const isPublic = !loc.pathname.startsWith("/app");
+  const base = isPublic ? "/lawyers" : "/app/lawyers";
   const [cp, setCp] = useState(sp.get("counterparty") || "");
   const dcp = useDebounced(cp, 500);
   const f = Object.fromEntries(sp.entries());
-  const qs = new URLSearchParams({ ...f, counterparty: dcp }).toString();
-  const { data, loading, error } = useApi(`/providers/?${qs}`);
-  const set = (k, v) => { const n = new URLSearchParams(sp); if (v) n.set(k, v); else n.delete(k); setSp(n, { replace: true }); };
+  const qs = new URLSearchParams({ ...f, counterparty: cp ? dcp : "" }).toString();
+  const { data, loading, error } = useApi("/providers/?" + qs);
+  const set = (k, v) => {
+    const n = new URLSearchParams(sp);
+    if (v) n.set(k, v); else n.delete(k);
+    setSp(n, { replace: true });
+  };
   const guide = data?.price_guide;
+  const results = useRef(null);
+  const layout = useRef(null);
+  const filters = useRef(null);
+  const [compact, setCompact] = useState(false);
+  const [showFilters, setShowFilters] = useState(false);
+  const active = [f.area, f.lang, f.region, f.price_max, f.available, f.urgent, cp].filter(Boolean).length;
+  const reset = () => {
+    setCp("");
+    setSp({}, { replace: true });
+  };
+  useLayoutEffect(() => {
+    // Measure the actual translated controls, including the large-text setting.
+    const area = layout.current, sidebar = filters.current;
+    const fit = () => {
+      const small = area.clientWidth < sidebar.offsetWidth + 420 || area.clientHeight < sidebar.offsetHeight;
+      setCompact(small);
+      if (!small) setShowFilters(false);
+    };
+    const observer = new ResizeObserver(fit);
+    observer.observe(area);
+    observer.observe(sidebar);
+    fit();
+    return () => observer.disconnect();
+  }, []);
+  useEffect(() => { results.current.scrollTop = 0; }, [qs]);
 
+  const fields = <DirectoryFields f={f} set={set} cp={cp} setCp={setCp} />;
+  const clear = <Button variant="ghost" size="sm" disabled={!active} onClick={reset}>{t("Filtrlarni tozalash")}</Button>;
   return (
-    <div className={base === "/lawyers" ? "wrap" : ""} style={base === "/lawyers" ? { padding: "32px 24px 64px" } : undefined}>
-      <PageHead title={t("Tasdiqlangan advokatlar")}>
+    <div className={isPublic ? "directory-page wrap" : "directory-page"}>
+      <PageHead title={t("Tasdiqlangan advokatlar")} action={compact &&
+        <Button icon={SlidersHorizontal} aria-haspopup="dialog" onClick={() => setShowFilters(true)}>
+          {t("Filtrlar")}{active > 0 && <span className="directory-count">{active}</span>}
+        </Button>}>
         {t("Faqat litsenziyasi tekshirilgan advokatlar.")}
       </PageHead>
-      <div className="doc-view catalog">
-        <aside className="stack">
-          <Panel title={<span className="row" style={{ "--gap": "6px" }}><SlidersHorizontal size={16} />{t("Filtrlar")}</span>}>
-            <div className="panel-body stack" style={{ "--gap": "14px" }}>
-              <Field label={t("Soha")}>
-                <select className="select" value={f.area || ""} onChange={(e) => set("area", e.target.value)}>
-                  <option value="">{t("Hammasi")}</option>
-                  {AREA_OPTS.map((a) => <option key={a} value={a}>{t(AREAS[a])}</option>)}
-                </select>
-              </Field>
-              <Field label={t("Til")}>
-                <select className="select" value={f.lang || ""} onChange={(e) => set("lang", e.target.value)}>
-                  <option value="">{t("Hammasi")}</option>{Object.entries(LANGS).map(([k, v]) => <option key={k} value={k}>{t(v)}</option>)}
-                </select>
-              </Field>
-              <Field label={t("Hudud")}>
-                <select className="select" value={f.region || ""} onChange={(e) => set("region", e.target.value)}>
-                  <option value="">{t("Hammasi")}</option>{["Toshkent", "Toshkent viloyati", "Samarqand"].map((r) => <option key={r} value={r}>{t(r)}</option>)}
-                </select>
-              </Field>
-              <Field label={t("Narx (so'mgacha)")}>
-                <input className="input" inputMode="numeric" value={f.price_max || ""} onChange={(e) => set("price_max", e.target.value.replace(/\D/g, ""))} placeholder="300000" />
-              </Field>
-              <label className="check"><input type="checkbox" checked={f.available === "1"} onChange={(e) => set("available", e.target.checked ? "1" : "")} />{t("48 soat ichida bo'sh vaqti bor")}</label>
-              <label className="check"><input type="checkbox" checked={f.urgent === "1"} onChange={(e) => set("urgent", e.target.checked ? "1" : "")} />{t("Shoshilinch qabul qiladi")}</label>
-              <Field label={t("Qarshi taraf (ixtiyoriy)")} hint={t("Bu taraf bilan bog'liq advokatlar ro'yxatdan chiqariladi.")}>
-                <input className="input" value={cp} onChange={(e) => setCp(e.target.value)} placeholder={t("Masalan: Ofis Servis MChJ")} />
-              </Field>
-            </div>
+      <div ref={layout} className="directory-layout" data-compact={compact || undefined}>
+        <aside ref={filters} className="directory-filters" aria-label={t("Filtrlar")}>
+          <Panel title={<span className="directory-filter-title"><SlidersHorizontal size={17} aria-hidden />{t("Filtrlar")}</span>} action={clear}>
+            {fields}
           </Panel>
+        </aside>
+        <div className="directory-results" ref={results} role="region" aria-label={t("Tasdiqlangan advokatlar")} tabIndex={0} aria-busy={loading}>
+          <ErrorBox error={error} />
+          {loading && !data && <Panel><Loading rows={4} /></Panel>}
+          {data?.ads?.map(l => <LawyerRow key={"ad" + l.id} l={l} base={base} />)}
+          {data && !data.results.length && !loading && (
+            <Panel><Empty title={t("Mos advokat topilmadi")} action={active ? clear : null}>
+              {t("Filtrlarni kengaytiring yoki boshqa sohani tanlang.")}
+            </Empty></Panel>
+          )}
+          {data?.results.map(l => <LawyerRow key={l.id} l={l} base={base} />)}
           {guide?.count > 0 && (
-            <Panel pad>
-              <div className="small" style={{ fontWeight: 600 }}>{t("Narx yo'riqnomasi")}{f.area ? ` · ${t(AREAS[f.area])}` : ""}</div>
-              <div className="serif" style={{ fontSize: 22, fontWeight: 700, margin: "6px 0" }}>{money(guide.typical_from)} – {money(guide.typical_to)}</div>
-              <div className="xs muted">{t(guide.note)}</div>
+            <Panel pad className="directory-guide">
+              <h4>{t("Narx yo'riqnomasi")}{f.area && " · " + t(AREAS[f.area])}</h4>
+              <strong>{money(guide.typical_from)} – {money(guide.typical_to)}</strong>
+              <p className="small muted">{t(guide.note)}</p>
             </Panel>
           )}
-        </aside>
-        <div className="stack">
-          <ErrorBox error={error} />
-          {data?.ads?.length > 0 && (
-            <Panel>{data.ads.map((l) => <LawyerRow key={`ad${l.id}`} l={l} base={base} />)}</Panel>
+          {data?.ranking_criteria?.length > 0 && (
+            <p className="xs muted directory-ranking"><Info size={15} aria-hidden />
+              <span>{t("Saralash mezonlari")} · {data.ranking_criteria.map(value => t(value)).join(", ")}</span>
+            </p>
           )}
-          <Panel>
-            {loading && <Loading rows={4} />}
-            {data && data.results.length === 0 && (
-              <Empty title={t("Mos advokat topilmadi")}>{t("Filtrlarni kengaytiring yoki boshqa sohani tanlang.")}</Empty>
-            )}
-            {data?.results.map((l) => <LawyerRow key={l.id} l={l} base={base} />)}
-          </Panel>
-          {data?.ranking_criteria && (
-            <p className="xs muted row" style={{ "--gap": "6px" }}><Info size={14} />{t("Saralash mezonlari")}: {data.ranking_criteria.map(value => t(value)).join(", ")}</p>
-          )}
+          {isPublic && <Footer />}
         </div>
       </div>
+      <Modal open={showFilters} onClose={() => setShowFilters(false)} title={t("Filtrlar")}>
+        {fields}
+        <div className="directory-actions">
+          {clear}
+          <Button variant="primary" onClick={() => setShowFilters(false)}>{t("Tayyor")}</Button>
+        </div>
+      </Modal>
     </div>
   );
 }
+
 
 export function LawyerProfile() {
   const t = useT();
@@ -287,8 +357,8 @@ export function LawyerProfile() {
             <Note icon={Video}>{t(booking.cancellation_policy.text)}</Note>
             {booking.price > 0 && <div className="row" style={{flexWrap:"nowrap", alignItems:"flex-start"}}>
               <ShieldCheck size={21} style={{ flexShrink:0, color:"var(--ok)" }} />
-              <div><b>{t("Karta orqali to‘lov")}</b>
-                <p className="small muted">{t("Keyingi sahifada to‘lovni tasdiqlang. Sinov rejimida faqat namuna kartasidan foydalaning.")}</p>
+              <div><b>{t("To'lov")}</b>
+                <p className="small muted">{t("Keyingi sahifada summani va to‘lov oluvchini tekshiring.")}</p>
               </div>
             </div>}
             {err && <Note tone="warn">{err.message}</Note>}

@@ -9,6 +9,9 @@ import { useT } from "../../lib/i18n";
 import { AREAS, d } from "../../lib/format";
 
 const STARTERS = [
+  "Uy sotib olayotganimda meni aldashdi",
+  "Meni kaltaklashdi. Nima qilay?",
+  "Merosni qanday rasmiylashtiraman?",
   "Ish beruvchi 2 oydan beri oylik bermayapti",
   "Ijara tugadi, uy egasi depozitni qaytarmayapti",
   "Onlayn do'kondan olgan kiyimni qaytarsa bo'ladimi?",
@@ -46,6 +49,8 @@ export default function Navigator() {
     setText(""); setBusy(true);
     setItems((l) => [...l, { role: "user", text: question }, { role: "assistant", streaming: "", tri: null }]);
     const patchLast = (fn) => setItems((l) => { const c = [...l]; c[c.length - 1] = fn(c[c.length - 1]); return c; });
+    const immediate = /избил|избит|напали|побили|ударил|бьют|бь[её]т|угрожают|насили|калтак|kaltak|urishdi|zo[‘’']ravonlik|do[‘’']pposla|уришди/i.test(question);
+    if (immediate) patchLast(x => ({ ...x, immediate: true }));
     try {
       await askStream({ question, conversation_id: convId || undefined }, (ev, data) => {
         if (ev === "triage") patchLast((x) => ({ ...x, tri: data }));
@@ -122,11 +127,14 @@ export default function Navigator() {
             if (it.a) return (
               <div key={i} className="stack" style={{ "--gap": "12px" }}>
                 {it.a.emergency && <EmergencyPanel data={it.a.emergency_screen} />}
-                {!it.a.emergency && <AnswerCard a={it.a} onAsk={(q) => setText(q)} />}
+                {(!it.a.emergency || it.a.general_guidance || it.a.claims?.length > 0) && <AnswerCard a={it.a} onAsk={(q) => setText(q)} />}
               </div>
             );
             return (
               <div key={i} className="answer" aria-busy="true">
+                {it.immediate && <Note tone="danger"><strong>{t("O‘zbekistonda xavf tug‘ilsa, xavfsiz joyga o‘ting.")}</strong>
+                  {" "}<a href="tel:102">{t("Ichki ishlar")} 102</a> · <a href="tel:103">{t("Tez yordam")} 103</a>
+                </Note>}
                 <div className="row" style={{ "--gap": "6px", marginBottom: 10 }}>
                   {it.tri ? <><Badge tone="blue">{t(AREAS[it.tri.area] || it.tri.area)}</Badge><Urgency level={it.tri.urgency} /></> : <span className="spin" />}
                   <span className="xs muted">{t("Manbalar qidirilmoqda va tekshirilmoqda…")}</span>

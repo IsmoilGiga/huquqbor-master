@@ -93,10 +93,8 @@ export function QualityPage() {
   );
 }
 
-const sample = ["4242424242424242", "1239", "123"];
-function DemoCard({ payment, complete }) {
+function DemoSmsCheckout({ payment, complete }) {
   const t = useT();
-  const [fields, setFields] = useState(["", "", ""]);
   const [messageId, setMessageId] = useState("");
   const [sms, setSms] = useState(null);
   const [visible, setVisible] = useState(false);
@@ -121,19 +119,8 @@ function DemoCard({ payment, complete }) {
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const ready = fields.every((v, i) => v === sample[i]);
-  const titles = ["Sinov kartasi raqami", "Amal qilish muddati", "CVC"];
-  function edit(i, value) {
-    const digits = value.replace(/[^0-9]/g, "").slice(0, sample[i].length);
-    if (!sample[i].startsWith(digits)) {
-      setError(t("Faqat ko‘rsatilgan sinov kartasidan foydalaning."));
-      return;
-    }
-    setError("");
-    setFields(fields.map((v, index) => index === i ? digits : v));
-  }
   async function submit(confirm) {
-    if (busy || waiting || !ready || (confirm && !sms)) return;
+    if (busy || waiting || (confirm && (!sms || code.length !== 6))) return;
     setBusy(true); setError("");
     try {
       const result = await post("/payments/" + payment.id + "/demo/", confirm ? { code } : {});
@@ -144,27 +131,18 @@ function DemoCard({ payment, complete }) {
       }
     } catch (e) { setError(e.message); } finally { setBusy(false); }
   }
-  const field = i => <Field htmlFor={"sample-" + i} label={t(titles[i])}>
-    <input id={"sample-" + i} className="input" type="text" inputMode="numeric" autoComplete="off"
-      placeholder={["4242 4242 4242 4242", "12/39", "123"][i]} maxLength={[19, 5, 3][i]}
-      value={i === 0 ? fields[i].replace(/(\d{4})(?=\d)/g, "$1 ") : i === 1 ? fields[i].replace(/^(\d{2})(\d+)/, "$1/$2") : fields[i]}
-      onChange={e => edit(i, e.target.value)} />
-  </Field>;
   return <form className="stack" style={{ "--gap":"14px" }} autoComplete="off" onSubmit={e => {
     e.preventDefault();
     if (!messageId || code.length === 6) submit(Boolean(messageId));
   }}>
-    <Note tone="warn">{t("Bu sinov to‘lovi. Haqiqiy karta ma’lumotlarini kiritmang. Pul yechilmaydi.")}</Note>
-    {!messageId ? <>
-      <div style={{background:"linear-gradient(120deg,#162b50,#234e80)",color:"white",borderRadius:16,padding:"18px 20px"}}>
-        <div className="row between"><b>HuquqBor</b><CreditCard size={24}/></div>
-        <div dir="ltr" style={{fontSize:"clamp(17px,4vw,23px)",letterSpacing:"0.045em",fontVariantNumeric:"tabular-nums",margin:"18px 0 10px"}}>4242 4242 4242 4242</div>
-        <div className="row between small"><span>12/39</span><span>CVC · 123</span></div>
+    <div className="row" style={{ alignItems: "flex-start", flexWrap: "nowrap" }}>
+      <MessageSquare size={22} style={{ flexShrink: 0 }} />
+      <div>
+        <b>{t("Demo SMS orqali tasdiqlash")}</b>
+        <p className="small muted">{t("Kod shu sahifada xabar sifatida keladi. Pul yechilmaydi.")}</p>
       </div>
-      <Button type="button" size="sm" onClick={() => { setFields(sample); setError(""); }}>{t("Sinov kartasini to‘ldirish")}</Button>
-      {field(0)}
-      <div style={{display:"grid",gridTemplateColumns:"minmax(0, 3fr) minmax(0, 2fr)",gap:12}}>{field(1)}{field(2)}</div>
-    </> : <>
+    </div>
+    {messageId && <>
       <div className="demo-sms-status" aria-live="polite">
         {waiting ? <span>{t("Demo SMS yuborilmoqda…")}</span>
           : expired ? <span>{t("Kod muddati tugadi. Yangi SMS so‘rang.")}</span>
@@ -188,7 +166,7 @@ function DemoCard({ payment, complete }) {
       <Button type="button" size="sm" disabled={busy || waiting} onClick={() => submit(false)}>{t("Demo SMSni qayta yuborish")}</Button>
     </>}
     {error && <Note tone="danger">{error}</Note>}
-    <Button type="submit" variant="primary" size="lg" loading={busy} disabled={!ready || (!!messageId && (!sms || code.length !== 6))}>
+    <Button type="submit" variant="primary" size="lg" loading={busy} disabled={waiting || (!!messageId && (!sms || code.length !== 6))}>
       {t(messageId ? "Sinov to‘lovini tasdiqlash" : "Demo SMS olish")}
     </Button>
   </form>;
@@ -247,7 +225,7 @@ export function CardCheckout() {
           <div className="small">{t("Qabul qiluvchi")} · <b>{data.recipient}</b></div>
         </div>
         {data.provider === "sandbox" && data.status === "paid" ? <Note tone="ok">{t("Sinov to‘lovi tasdiqlandi. Pul yechilmadi.")}</Note>
-          : data.provider === "sandbox" && pending && data.available ? <DemoCard key={data.id} payment={data} complete={result => {
+          : data.provider === "sandbox" && pending && data.available ? <DemoSmsCheckout key={data.id} payment={data} complete={result => {
             setData(result); if (result.subscription) reloadUser();
           }} />
           : data.test_done ? <Note tone="ok">{t("Sinov muvaffaqiyatli yakunlandi. Pul yechilmadi.")}</Note>
@@ -255,11 +233,11 @@ export function CardCheckout() {
           : !pending ? <Note tone="warn">{t(data.status_label)}</Note>
           : !data.available ? <Note tone="warn">{t("Bu xizmat uchun karta orqali to‘lov hozircha mavjud emas. Pul yechilmadi.")}</Note>
           : <>
-            {data.test && <Note tone="warn">{t("Faqat OCTO sinov kartasidan foydalaning. Haqiqiy karta ma’lumotlarini kiritmang.")}</Note>}
+            {data.test && <Note tone="warn">{t("OCTO sinov rejimida. Haqiqiy karta ma’lumotlarini kiritmang.")}</Note>}
             {checking && <Note>{t("Bank tasdig‘ini kutyapmiz. Qayta to‘lashdan oldin holatni yangilang.")}</Note>}
             <div className="row" style={{ alignItems: "flex-start", flexWrap: "nowrap" }}>
               <CreditCard size={22} style={{ flexShrink: 0 }} />
-              <div><b>{t("Karta ma’lumotlari")}</b><p className="small muted">{t("OCTO sahifasida karta raqami, amal qilish muddati va kerak bo‘lsa CVC kodini kiriting.")}</p></div>
+              <div><b>{t("Karta ma’lumotlari")}</b><p className="small muted">{t("OCTO sahifasida o‘z kartangiz raqamini, amal qilish muddatini va zarur bo‘lsa CVC kodini kiriting.")}</p></div>
             </div>
             <div className="row" style={{ alignItems: "flex-start", flexWrap: "nowrap" }}>
               <ShieldCheck size={22} style={{ flexShrink: 0 }} />
@@ -267,7 +245,7 @@ export function CardCheckout() {
             </div>
             {checking && <Button loading={busy} variant="primary" onClick={sync}>{t("To‘lov holatini yangilash")}</Button>}
             <Button variant={checking ? "" : "primary"} size="lg" loading={busy} icon={CreditCard} onClick={start}>
-              {t(checking ? "OCTO sahifasiga qaytish" : "OCTO orqali to‘lash")}
+              {t(checking ? "OCTO sahifasiga qaytish" : "O‘z kartam bilan to‘lash")}
             </Button>
             <div className="xs muted">{t("HuquqBor karta raqami, CVC va SMS kodini olmaydi.")}</div>
           </>}

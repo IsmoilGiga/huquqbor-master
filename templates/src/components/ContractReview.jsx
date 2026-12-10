@@ -3,6 +3,11 @@ import { uzbekExplanation } from "../lib/uz";
 import { Note, Panel } from "./ui";
 
 const STATUS = {
+  overloaded: "Gemini serverlari band. Birozdan keyin qayta urinib ko‘ring.",
+  credentials: "Gemini API kalitini qabul qilmadi. Server sozlamalarini tekshiring.",
+  quota: "Gemini so‘rovlar chegarasiga yetdi. Keyinroq qayta urinib ko‘ring.",
+  timeout: "Gemini javobini kutish vaqti tugadi. Qisqaroq hujjat bilan qayta urinib ko‘ring.",
+  model: "Tanlangan Gemini modeli mavjud emas.",
   disabled: "Serverda Gemini kaliti sozlanmagan.",
   unreadable: "Hujjat matni o'qilmadi. Matnli nusxani yuklang.",
   unavailable: "Gemini javob bermadi. Tekshiruvni qayta boshlang.",
@@ -22,9 +27,10 @@ export default function ContractReview({ review }) {
     groups.get(title).push(item);
   }
   return <Panel title={t("Shartlar kimga foydali?")} pad>
+    {review.summary && <p style={{lineHeight:1.65, whiteSpace:"pre-line", marginBottom:12}}>{display(review.summary)}</p>}
     {review.partial && <Note tone="warn">{t("Hujjat qisman tekshirildi.")} {review.reviewed_chars} {t("belgi")}</Note>}
     {review.omitted > 0 && <Note>{t("Matnda tasdiqlanmagan ayrim xulosalar ko'rsatilmadi.")}</Note>}
-    {!review.items.length && <p>{t("Tomonlar ustunligini baholash uchun yetarli dalil topilmadi.")}</p>}
+    {!review.items.length && !review.summary && <p>{t("Tomonlar ustunligini baholash uchun yetarli dalil topilmadi.")}</p>}
     {Array.from(groups, ([party, items]) => <section key={party} className="stack" style={{ marginBlock: 16 }}>
       <h3>{party}</h3>
       {items.map((item, i) => <div className="panel" key={i} style={{ padding: 16 }}>

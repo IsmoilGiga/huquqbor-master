@@ -9,14 +9,18 @@ from app.services.text import cyr_to_lat, detect_lang, detect_script, normalize
 
 from app.models.legal import AREA_LABELS
 
+ASSAULT = re.compile(r"\b(?:избил\w*|избит\w*|побил[аи]?|побои|напали|ударил[аи]?|бь[её]т|бьют|избивают|изнасил\w*|насили\w*|издеваются|kaltakla\w*|urishdi|urdi|urib\s+(?:ket|tashla)\w*|zo'ravonlik\w*|do'pposla\w*|zo'rlash\w*)\b", re.I)
+FRAUD = re.compile(r"обман\w*|мошенни\w*|кинули|развели\s+на|аферист\w*|aldashdi|aldab|aldandi\w*|firibgar\w*", re.I)
+PROPERTY = re.compile(r"\b(?:дом(?:а|ом|у|е)?|квартир\w*|жиль\w*|участ\w*|недвижим\w*|уй\w*|uy(?:im|ni|ga|dan|da|imni|imdan|imiz|imizni)?|hovli\w*|kvartira\w*|xonadon\w*|yer|kadastr\w*)\b", re.I)
 AREA_LEXICON = {
+    "civil": ["наслед", "завещан", "дарени", "расписк", "долг", "кредит", "ипотек", "имуществен", "возмещен", "нотари", "авария", "дтп", "страхов", "meros", "vasiyat", "qarz", "kredit", "hadya", "sug'urta", "zarar", "tilxat"],
     "labor": ["ishdan", "bo'shat", "ish haq", "oylik", "maosh", "ish beruvchi", "ishberuvchi", "mehnat", "ta'til",
               "kasallik varaqa", "ishxona", "xodim", "direktor", "ishga tikla", "ishga qabul", "smena", "ishdan chiqar", "sinov muddat", "ishga kir",
               "mehnat shartnom", "ish joy", "ishlayman", "испытательн", "работ",
               "увол", "зарплат", "работодател", "трудов", "отпуск", "больничн"],
     "family": ["ajrash", "ajral", "nikoh", "aliment", "nafaqa", "turmush o'rtog", "erim", "xotinim", "farzand",
                "vasiy", "otalik", "развод", "алимент", "брак расторг", "супруг", "опек"],
-    "housing": ["ijara", "ijarach", "kvartira", "uy-joy", "uy egasi", "kommunal", "depozit", "garov puli",
+    "housing": ["недвижим", "кадастр", "земельн", "застройщик", "uy sot", "kadastr", "ijara", "ijarach", "kvartira", "uy-joy", "uy egasi", "kommunal", "depozit", "garov puli",
                 "ko'chirib", "chiqarib yubor", "uydan haydash", "uydan chiqar", "ko'chaga", "chiqib ket", "uy egas",
                 "propiska", "xonadon", "аренд", "квартир", "жиль",
                 "хозяин квартиры", "выселя", "коммунал"],
@@ -27,7 +31,7 @@ AREA_LEXICON = {
                  "biznes", "tadbirkor", "postavka", "xaridor kompaniya", "shartnoma bo'yicha to'lov", "kompaniyamiz",
                  "hamkor", "neustoyka", "penya", "bir tomonlama", "shartnoma shart", "shartnomada", "неустойк", "договор",
                  "контрагент", "поставк", "предпринимател", "подряд", "претензи"],
-    "criminal": ["ushlab tur", "ushlab ol", "ushlandi", "ushlangan", "hibs", "militsiya", "politsiya", "iib", "tergov", "so'roq", "jinoyat", "qamoq",
+    "criminal": ["мошенни", "обманул", "избил", "побои", "насили", "угрож", "вымог", "украл", "краж", "шантаж", "firibgar", "aldashdi", "kaltak", "o‘g‘ir", "ushlab tur", "ushlab ol", "ushlandi", "ushlangan", "hibs", "militsiya", "politsiya", "iib", "tergov", "so'roq", "jinoyat", "qamoq",
                  "terg'ov", "задерж", "полици", "следовател", "допрос", "уголовн", "арест", "zaderj", "politsi"],
     "procedure": ["sud majlis", "da'vo ariza", "apellyatsiya", "chaqiruv qog'oz", "sud qaror", "ijro varaq",
                   "суд", "иск", "апелляц", "повестк"],
@@ -133,7 +137,7 @@ AREA_RU = {"labor": "Трудовое право", "family": "Семейное �
 
 
 def triage(text: str, *, today: date | None = None, locale=None) -> dict:
-    norm = normalize(text)
+    norm = text.lower() + " | " + normalize(text)
     if detect_script(norm) == "cyrl":
         # ruscha matn: kirill shakli va lotin transliteratsiyasi bo'yicha ham tekshiriladi
         norm = f"{norm} | {cyr_to_lat(norm)}"
@@ -148,25 +152,42 @@ def triage(text: str, *, today: date | None = None, locale=None) -> dict:
         second = next((a for a, h in ranked[1:] if h and a != "legal_aid"), None)
         area = second or "legal_aid"
 
+    incident = ""
+    if ASSAULT.search(norm):
+        incident, area = "assault", "criminal"
+    elif FRAUD.search(norm):
+        incident = "property_fraud" if PROPERTY.search(norm) else "fraud"
+        area = "housing" if incident == "property_fraud" else "criminal"
     urgency, signals = "U0", []
     u3 = [p for p in U3_PATTERNS if re.search(p, norm)]
     u2 = [p for p in U2_PATTERNS if re.search(p, norm)]
     deadline_hits = [p for p in DEADLINE_SIGNALS.get(area, []) if re.search(p, norm)]
-    if u3:
+    if u3 or incident == "assault":
         urgency, signals = "U3", u3
     elif u2:
         urgency, signals = "U2", u2
     elif deadline_hits or re.search(r"nizo|da'vo|shikoyat|спор", norm):
         urgency, signals = "U1", deadline_hits or ["nizo"]
-    if area == "criminal" and urgency in ("U0", "U1") and re.search(r"hozir|ayni\s+paytda|сейчас", norm):
+    if not incident and area == "criminal" and urgency in ("U0", "U1") and re.search(r"hozir|ayni\s+paytda|сейчас", norm):
         urgency = "U3"   # RM-2: konservativ
 
     lang = locale.split("-")[0] if locale else detect_lang(text)
+    if not locale and re.search(r"избил|обманул|побои|мошенни|напали|побили", text, re.I):
+        lang = "ru"
     questions = (QUESTIONS_RU.get(area) or QUESTIONS_RU["general"]) if lang == "ru" else QUESTIONS.get(area, QUESTIONS["general"])
+    if incident:
+        questions = {
+            "assault": ["Вы сейчас в безопасности?", "Когда это произошло и нужна ли вам срочная помощь?"] if lang == "ru" else
+                       ["Hozir xavfsiz joydamisiz?", "Voqea qachon yuz berdi, shoshilinch yordam kerakmi?"],
+            "property_fraud": ["Речь о покупке, продаже, аренде или переоформлении жилья?", "Вы уже передали деньги или подписали документы?"] if lang == "ru" else
+                        ["Uy oldi-sotdisi, ijara yoki qayta rasmiylashtirish haqida gapiryapsizmi?", "Pul berdingizmi yoki hujjat imzoladingizmi?"],
+            "fraud": ["Что вам обещали и что произошло?", "Вы передали деньги или доступ к счёту?"] if lang == "ru" else
+                     ["Sizga nima va’da qilishdi va nima sodir bo‘ldi?", "Pul yoki hisobga kirish ma’lumotini berdingizmi?"],
+        }[incident]
     state_aid = any(re.search(p, norm) for p in AID_SIGNALS) or bool(scores.get("legal_aid"))
-    lawyer_needed = urgency in ("U2", "U3") or area in ("criminal", "procedure") or bool(re.search(r"sud|суд", norm))
+    lawyer_needed = bool(incident) or urgency in ("U2", "U3") or area in ("criminal", "procedure") or bool(re.search(r"sud|суд", norm))
     return {
-        "area": area,
+        "area": area, "incident": incident,
         "area_label": (AREA_RU if lang == "ru" else AREA_LABELS).get(area, area),
         "urgency": urgency,
         "emergency": urgency == "U3",

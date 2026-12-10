@@ -63,7 +63,8 @@ export function AnswerCard({ a, onAsk }) {
       <div className="row" style={{ "--gap": "6px", marginBottom: 12, paddingRight: stamped ? 84 : 0 }}>
         {tri.area && <Badge tone="blue">{t(AREAS[tri.area] || tri.area_label || "")}</Badge>}
         {tri.urgency && <Urgency level={tri.urgency} />}
-        <Badge tone={conf.cls}>{t(conf.label)}</Badge>
+        {a.general_guidance && <Badge tone="blue">{t("Umumiy huquqiy yo‘l-yo‘riq")}</Badge>}
+        {(!a.general_guidance || a.claims?.length > 0) && <Badge tone={conf.cls}>{t(conf.label)}</Badge>}
         {a.refused && <Badge tone="danger">{t("Rad etildi")}</Badge>}
         {a.approved && <Badge tone="ok" icon={BadgeCheck}>{t("Advokat tasdiqlagan")}</Badge>}
       </div>
@@ -87,6 +88,7 @@ export function AnswerCard({ a, onAsk }) {
         })}
       </div>
 
+      {a.service_notice && <Note tone="warn">{t(a.service_notice)}</Note>}
       {a.versions?.length > 0 && (
         <div className="versions">
           {a.versions.slice(0, 1).map((v) => (
@@ -169,12 +171,15 @@ export function EmergencyPanel({ data }) {
       <div className="row between top">
         <div className="stack" style={{ "--gap": "10px", maxWidth: 560 }}>
           <h2>{t(data.title)}</h2>
-          <p style={{ opacity: .9 }}>{t("Hayot yoki sog'liqqa xavf bo'lsa, avval qo'ng'iroq qiling. Keyin quyidagilarni yodda tuting.")}</p>
+          {data.incident !== "assault" && <p style={{ opacity: .9 }}>{t("Hayot yoki sog'liqqa xavf bo'lsa, avval qo'ng'iroq qiling. Keyin quyidagilarni yodda tuting.")}</p>}
         </div>
-        <a className="call" href="tel:112"><Phone size={26} />{t(data.call)}</a>
+        <div className="row">
+          <a className="call" href={"tel:" + data.call}><Phone size={24} />{data.medical ? t("Ichki ishlar") + " " : ""}{data.call}</a>
+          {data.medical && <a className="call" href={"tel:" + data.medical}><Phone size={24} />{t("Tez yordam")} {data.medical}</a>}
+        </div>
       </div>
       <ul>{data.rights.map((r) => <li key={r}>{t(r)}</li>)}</ul>
-      <p style={{ opacity: .92 }}>{t(data.legal_aid)} <Link to="/legal-aid" style={{ color: "#fff" }}>{t("Tekshirish")}</Link></p>
+      {data.legal_aid && <p style={{ opacity: .92 }}>{t(data.legal_aid)} <Link to="/legal-aid" style={{ color: "#fff" }}>{t("Tekshirish")}</Link></p>}
       {data.duty_lawyers?.length > 0 && (
         <div className="grid g3" style={{ marginTop: 14, "--gap": "10px" }}>
           {data.duty_lawyers.map((l) => (

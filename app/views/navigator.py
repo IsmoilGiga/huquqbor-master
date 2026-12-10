@@ -44,7 +44,7 @@ class TriageView(APIView):
             result = triage(text, locale=_interface_locale(request))
         result["event_date"] = result["event_date"].isoformat() if result["event_date"] else None
         if result["emergency"]:
-            result["emergency_screen"] = emergency_payload(result["lang"])
+            result["emergency_screen"] = emergency_payload(result["lang"], result.get("triage", result))
         gateway.record("AI-01", user=request.user if request.user.is_authenticated else None, input_text=text,
                        output={k: v for k, v in result.items() if k != "emergency_screen"}, latency_ms=t["ms"])
         result["latency_ms"] = t["ms"]
@@ -118,44 +118,48 @@ def _recent_questions(conversation):
         if answer["role"] != "assistant" or question["role"] != "user":
             continue
         payload = answer["payload"] or {}
-        if payload.get("refused") or payload.get("emergency") or "unavailable" in payload.get("flags", []):
+        if payload.get("refused") or ("unavailable" in payload.get("flags", []) and not payload.get("general_guidance")):
             continue
         history.append(question["text"][:800])
     return list(reversed(history))
 
 
-@transaction.atomic
 def ask(user, question: str, *, conversation_id=None, event_date: date | None = None, channel="web", locale=None) -> tuple:
     tri = triage(question, locale=locale)
     conv = Conversation.objects.filter(user=user, pk=conversation_id).first() if conversation_id else None
     history = _recent_questions(conv) if conv else []
-    if history and is_follow_up(question):
+    if history and is_follow_up(question) and tri["area"] == "general":
         matter = triage(history[-1], locale=locale)
         if matter["area"] != "general":
             tri["area"], tri["area_label"] = matter["area"], matter["area_label"]
-    if conv is None:
-        conv = Conversation.objects.create(user=user, title=question[:120], channel=channel)
-    conv.area = tri["area"] if conv.area == "general" or not conversation_id else conv.area
-    conv.urgency = max(conv.urgency, tri["urgency"]) if conversation_id else tri["urgency"]
-    conv.deadline_risk = conv.deadline_risk or tri["deadline_risk"]
-    conv.lawyer_needed = conv.lawyer_needed or tri["lawyer_needed"]
-    conv.state_aid_possible = conv.state_aid_possible or tri["state_aid_possible"]
-    conv.event_date = event_date or tri.get("event_date") or conv.event_date
-    conv.lang, conv.script = tri["lang"], tri["script"]
-    conv.triage = {k: (v.isoformat() if isinstance(v, date) else v) for k, v in tri.items()}
-    conv.save()
-    Message.objects.create(conversation=conv, role="user", text=question)
-    result = compose(question, user=user, event_date=conv.event_date, tri=tri, history=history, locale=locale)
-    if result.get("emergency"):
-        result["emergency_screen"] = emergency_payload(result["lang"])
-    msg = Message.objects.create(conversation=conv, role="assistant", text=result["text"], ai_generated=True,
-                                 confidence_level=result["confidence"], checked_at=result["checked_at"],
-                                 ai_output_id=result["ai_output_id"],
-                                 payload=jsonable({k: v for k, v in result.items() if k not in ("text",)}))
-    for c in result["claims"]:
-        Citation.objects.create(message=msg, claim_index=c["index"], claim=c["text"], article_id=c["article_id"],
-                                version_id=c["version_id"], quote=c["quote"], quote_start=c["start"],
-                                quote_end=c["end"], verified=c["verified"])
+    # Do not hold the SQLite writer lock while waiting for Gemini or backoff.
+    effective_date = event_date or tri.get("event_date") or (conv.event_date if conv else None)
+    result = compose(question, user=user, event_date=effective_date, tri=tri, history=history, locale=locale)
+    with transaction.atomic():
+        if conv is not None:
+            conv = Conversation.objects.select_for_update().get(pk=conv.pk, user=user)
+        if conv is None:
+            conv = Conversation.objects.create(user=user, title=question[:120], channel=channel)
+        conv.area = tri["area"] if conv.area == "general" or not conversation_id else conv.area
+        conv.urgency = max(conv.urgency, tri["urgency"]) if conversation_id else tri["urgency"]
+        conv.deadline_risk = conv.deadline_risk or tri["deadline_risk"]
+        conv.lawyer_needed = conv.lawyer_needed or tri["lawyer_needed"]
+        conv.state_aid_possible = conv.state_aid_possible or tri["state_aid_possible"]
+        conv.event_date = effective_date
+        conv.lang, conv.script = tri["lang"], tri["script"]
+        conv.triage = {k: (v.isoformat() if isinstance(v, date) else v) for k, v in tri.items()}
+        conv.save()
+        Message.objects.create(conversation=conv, role="user", text=question)
+        if result.get("emergency"):
+            result["emergency_screen"] = emergency_payload(result["lang"], result.get("triage", result))
+        msg = Message.objects.create(conversation=conv, role="assistant", text=result["text"], ai_generated=True,
+                                     confidence_level=result["confidence"], checked_at=result["checked_at"],
+                                     ai_output_id=result["ai_output_id"],
+                                     payload=jsonable({k: v for k, v in result.items() if k not in ("text",)}))
+        for c in result["claims"]:
+            Citation.objects.create(message=msg, claim_index=c["index"], claim=c["text"], article_id=c["article_id"],
+                                    version_id=c["version_id"], quote=c["quote"], quote_start=c["start"],
+                                    quote_end=c["end"], verified=c["verified"])
     return conv, msg, result
 
 

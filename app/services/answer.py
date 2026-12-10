@@ -1,8 +1,4 @@
-"""AI-02 vaqtga bog'liq manbali javob + AI-03 sitata tekshiruvi + ishonch darajasi (12-bo'lim).
-
-Javob faqat topilgan modda parchalaridan yoziladi (BR-02). LLM ixtiyoriy: ulangan bo'lsa matnni chiroyliroq yozadi,
-lekin har bir [n] havola va iqtibos deterministik tekshiriladi; mos kelmagan da'vo olib tashlanadi (AI-G4).
-"""
+"""Practical legal guidance and separately sourced, date-checked excerpts."""
 from __future__ import annotations
 
 import re
@@ -125,7 +121,7 @@ def _validate_llm(text: str, hits: list[Hit]) -> tuple[list[dict], int]:
 def compose(question: str, *, user=None, event_date: date | None = None, tri: dict | None = None, history=(), locale=None) -> dict:
     """Natija: text, claims (sitatalar bilan), confidence, next_steps, flags, refused, emergency, ai_output."""
     with gateway.timer() as t:
-        tri = tri or triage(question)
+        tri = tri or triage(question, locale=locale)
         lang = tri["lang"] if tri["lang"] in ("uz", "ru") else "uz"
         script = tri["script"]
         flags = check_input(question)
@@ -139,8 +135,6 @@ def compose(question: str, *, user=None, event_date: date | None = None, tri: di
                         next_steps=[{"kind": "lawyer", "label": "Обсудить законные варианты с адвокатом" if lang == "ru" else "Advokat bilan qonuniy yo'lni muhokama qilish",
                                      "area": tri["area"]}])
             flags.append("policy_refusal")
-        elif tri["emergency"]:
-            base.update(text=emergency_payload(lang)["title"], confidence="not_found", next_steps=[])
         elif "prompt_injection" in flags:
             flags.append("off_topic")
             base.update(text=gemini.LEGAL_ONLY[lang], refused=True, confidence="not_found", next_steps=[])
@@ -156,8 +150,8 @@ def compose(question: str, *, user=None, event_date: date | None = None, tri: di
                          retrieved=[c["article_id"] for c in base["claims"]],
                          versions=[c["version_id"] for c in base["claims"]], confidence=base["confidence"],
                          flags=flags, latency_ms=t["ms"], llm_used=base.get("llm_used", False),
-                         model=settings.GEMINI_MODEL if settings.GEMINI_API_KEY else None,
-                         prompt_version="gemini-legal-v1" if settings.GEMINI_API_KEY else "p1",
+                         model=gemini.response_model() if base.get("llm_used") else None,
+                         prompt_version="gemini-legal-v2" if settings.GEMINI_API_KEY else "p1",
                          error="Gemini unavailable" if "unavailable" in flags else "")
     base["ai_output_id"] = out.id
     return base
@@ -165,6 +159,28 @@ def compose(question: str, *, user=None, event_date: date | None = None, tri: di
 
 def is_follow_up(question):
     return bool(re.match(r"^(а\b|если\b|тогда\b|в этом случае|что теперь|какие документы|unda\b|agar\b|u holda|qanday hujjat)", normalize(question)))
+
+
+def first_steps(tri, lang):
+    incident = tri.get("incident")
+    if incident == "assault":
+        if lang == "ru":
+            return ("Мне жаль, что на вас напали. Если опасность сохраняется, перейдите в безопасное место и вызовите полицию. В Узбекистане номер полиции 102, скорой помощи 103.\n"
+                    "Обратитесь за медицинской помощью и попросите зафиксировать травмы. Если это безопасно, сохраните фотографии, сообщения и контакты свидетелей.\n"
+                    "В заявлении в полицию опишите время, место и обстоятельства нападения. Укажите, где могли сохраниться записи камер, и попросите подтверждение регистрации обращения.")
+        return ("Sizga hujum qilinganidan afsusdaman. Xavf davom etsa, xavfsiz joyga o'ting. O'zbekistonda ichki ishlar uchun 102, tez yordam uchun 103 ga qo'ng'iroq qiling.\n"
+                "Tibbiy yordam oling va jarohatlarni qayd etishni so'rang. Xavfsiz bo'lsa, suratlar, xabarlar va guvohlarning aloqa ma'lumotlarini saqlang.\n"
+                "Ichki ishlar organiga arizada vaqt, joy va voqea tafsilotlarini yozing. Kameralar joyini ayting va ariza ro'yxatga olinganini tasdiqlashni so'rang.")
+    if incident in ("property_fraud", "fraud"):
+        home = incident == "property_fraud"
+        if lang == "ru":
+            return (("Если вас обманули при сделке с жильём, сначала выясните, кто сейчас указан собственником в реестре и какие документы подписаны. Попросите у нотариуса копии документов по вашей сделке. Если жильё могут срочно переоформить, как можно скорее обсудите с адвокатом меры защиты.\n" if home else "") +
+                    "Не переводите дополнительные деньги. Если платёж был недавно, сразу свяжитесь с банком по официальному номеру и спросите, можно ли его остановить или оспорить.\n"
+                    "Сохраните договор, переписку, объявление, чеки и хронологию событий. Если есть признаки обмана, обратитесь в полицию. Возможность вернуть деньги или оспорить сделку зависит от документов.")
+        return (("Uy bilan bog'liq bitimda aldangan bo'lsangiz, reyestrda mulkdor kimligini va imzolangan hujjatlarni tekshiring. Notariusdan bitim hujjatlari nusxasini so'rang. Mulk qayta rasmiylashtirilishi mumkin bo'lsa, tezda advokat bilan gaplashing.\n" if home else "") +
+                "Boshqa pul o'tkazmang. Yaqinda to'lov qilgan bo'lsangiz, bankning rasmiy raqamiga qo'ng'iroq qilib, uni to'xtatish yoki nizolash imkonini so'rang.\n"
+                "Shartnoma, yozishmalar, e'lon va cheklarni saqlang. Firibgarlik alomatlari bo'lsa, ichki ishlar organiga murojaat qiling.")
+    return ""
 
 
 def _source_answer(base, question, tri, event_date, user, history, locale):
@@ -177,30 +193,37 @@ def _source_answer(base, question, tri, event_date, user, history, locale):
     hits = search(query, on_date=on_date, area=tri["area"], k=4, min_score=0.16, lang=lang if locale else None,
                   official_only=not settings.DEMO_MODE)
     hits = [h for h in hits if h.score >= 0.2 or (hits and h is hits[0] and h.score >= 0.16)][:3]
-    if tri["area"] != "general" and any(h.act.area == tri["area"] for h in hits):
+    if tri["area"] != "general":
         # boshqa sohadagi tasodifiy moslikni javobga qo'shmaymiz (protsessual normalar bundan mustasno)
-        hits = [h for h in hits if h.act.area in (tri["area"], "procedure", "legal_aid", "advocacy")]
+        hits = [h for h in hits if h.act.area == tri["area"] or (h.act.area == "procedure" and tri["deadline_risk"])]
     claims, dropped, llm_used = [], 0, False
+    guidance, questions = "", []
+    fallback = first_steps(tri, lang)
+    scope = "disabled"
     if settings.GEMINI_API_KEY:
-        scope, reply_lang, claims = gemini.select(question, hits, [getattr(user, "full_name", "")], history=history)
-        llm_used = scope != "unavailable"
-        if reply_lang and not locale:
-            lang = base["lang"] = reply_lang
-            base["disclaimer"] = DISCLAIMER[lang]
-        if scope != "legal":
+        scope, claims, guidance, questions = gemini.advise(
+            question, hits, [getattr(user, "full_name", "")], history=history, lang=lang, on_date=on_date)
+        llm_used = scope in ("legal", "off_topic")
+        if scope == "off_topic":
             flags.append(scope)
-            base.update(text=(gemini.LEGAL_ONLY if scope == "off_topic" else gemini.UNAVAILABLE)[lang],
-                        refused=scope == "off_topic", confidence="not_found", next_steps=[], llm_used=llm_used)
+            base.update(text=gemini.LEGAL_ONLY[lang], refused=True, confidence="not_found", next_steps=[], llm_used=True)
             return
-    elif hits:
-        llm_text, meta = gateway.complete(question, sources=[f"{h.article.label}: {h.article.text}" for h in hits],
-                                          names=[getattr(user, "full_name", "")] if user else None)
-        if llm_text:
-            llm_used = True
-            claims, dropped = _validate_llm(llm_text, hits)
-            flags.extend(meta.get("flags", []))
-        if not any("hit" in c for c in claims):
-            claims, dropped = _extractive(question, hits), 0
+    if llm_used:
+        base["response_model"] = gemini.response_model()
+    if not llm_used:
+        flags.extend(["unavailable", "gemini_" + scope])
+        base["service_notice"] = gemini.service_message(scope, lang)
+        if fallback:
+            guidance = fallback
+        elif not settings.GEMINI_API_KEY and tri["area"] != "general" and hits:
+            claims = _extractive(question, hits)
+        elif tri["emergency"]:
+            guidance = emergency_payload(lang, tri)["title"]
+        else:
+            base.update(text=base.pop("service_notice"), confidence="not_found", next_steps=[], llm_used=False)
+            return
+    if not claims and not guidance and fallback:
+        guidance = fallback
     temporal = []
     today = timezone.localdate()
     for c in claims:
@@ -227,18 +250,24 @@ def _source_answer(base, question, tri, event_date, user, history, locale):
                            "is_demo": h.act.is_demo, "verified": verified})
     conf = _confidence(claim_rows, dropped, hits, bool(temporal))
     if not claim_rows:
-        text = NOT_FOUND[lang]
+        text = guidance or NOT_FOUND[lang]
     else:
         demo = any(c["is_demo"] for c in claim_rows)
         intro = (INTRO_DEMO if demo else INTRO)[lang].format(area=tri["area_label"])
         body = "\n".join(f"{i + 1}. {c['text']} [{i + 1}]" for i, c in enumerate(claim_rows))
         text = f"{intro}\n{body}"
+        if guidance:
+            text = guidance + "\n\n" + text
         if temporal:
             text += "\n\n" + TEMPORAL_NOTE[lang]
         if "outcome_promise" in flags:
             text = (OUTCOME_RU if lang == "ru" else OUTCOME_TEXT) + "\n\n" + text
     if "outcome_promise" in flags and not claim_rows:
-        text = OUTCOME_RU if lang == "ru" else OUTCOME_TEXT
+        text = (OUTCOME_RU if lang == "ru" else OUTCOME_TEXT) + ("\n\n" + guidance if guidance else "")
+    if guidance:
+        base["general_guidance"] = True
+        if conf == "verified":
+            conf = "partial"
     text, out_flags = sanitize_output(text)
     flags.extend(out_flags)
     base.update(text=text, claims=claim_rows, versions=temporal, confidence=conf,
@@ -247,7 +276,9 @@ def _source_answer(base, question, tri, event_date, user, history, locale):
                 checked_at=max([h.version.checked_at.date().isoformat() for h in hits if h.version.checked_at],
                                default=base["checked_at"]),
                 event_date=on_date.isoformat())
-    if conf == "not_found":
+    if questions:
+        base["questions"] = questions
+    elif (not llm_used and fallback) or (conf == "not_found" and not guidance):
         base["questions"] = tri["questions"]
 
 
@@ -265,9 +296,26 @@ def _jsonable(d: dict) -> dict:
     return {k: (v.isoformat() if isinstance(v, date) else v) for k, v in d.items()}
 
 
-def emergency_payload(lang: str = "uz") -> dict:
+def emergency_payload(lang: str = "uz", tri=None) -> dict:
     """F-11.4, AC-06: U3 ekrani — 112, huquqlar haqida qisqa matn, davlat yuridik yordami, navbatchi advokat.
     Oddiy javob va reklama ko'rsatilmaydi. RM-1: himoya strategiyasi yozilmaydi."""
+    if tri and tri.get("incident") == "assault":
+        ru = lang == "ru"
+        return {"title": "Сначала позаботьтесь о безопасности" if ru else "Avval xavfsiz joyga o'ting",
+                "call": "102", "medical": "103", "incident": "assault",
+                "rights": (["Если нападение продолжается, уйдите в безопасное место и вызовите полицию.",
+                            "Если нужна срочная медицинская помощь, вызовите скорую."] if ru else
+                           ["Hujum davom etsa, xavfsiz joyga o'ting va ichki ishlar organlariga qo'ng'iroq qiling.",
+                            "Shoshilinch tibbiy yordam zarur bo'lsa, tez yordam chaqiring."]),
+                "note": "Номера экстренных служб Узбекистана" if ru else "O'zbekistondagi shoshilinch xizmatlar",
+                "legal_aid": "", "duty_lawyers": []}
+    if tri and not any(word in " ".join(tri.get("signals", {}).get("urgency", [])) for word in
+                       ("задерж", "ushla", "hibs", "qamab", "militsiya", "politsiya")):
+        ru = lang == "ru"
+        return {"title": "Срочная ситуация" if ru else "Shoshilinch vaziyat", "call": "112",
+                "rights": ["Если вам угрожает опасность, обратитесь в экстренную службу."] if ru else
+                          ["Xavf tug'ilsa, shoshilinch yordam xizmatiga murojaat qiling."],
+                "legal_aid": "", "duty_lawyers": [], "note": ""}
     from app.models.marketplace import ProviderProfile
     duty = list(ProviderProfile.objects.filter(status="verified", accepts_urgent=True)
                 .select_related("user").values("id", "user__full_name", "phone_public")[:3])

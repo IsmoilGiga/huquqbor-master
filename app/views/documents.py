@@ -22,7 +22,7 @@ from app.services.security import encrypt_text, sign_link, verify_link
 
 from app.services import doc_constructor as constructor
 from app.services import doc_engine as engine
-from app.services import document_review
+from app.services import document_review, gemini
 from app.models.documents import Analysis, Comparison, Document, Finding, GeneratedDocument, Obligation, Template, TemplateVersion
 
 
@@ -120,7 +120,10 @@ def _store(request, doc: Document, filename: str, data: bytes) -> Response:
         audit("document.rejected", doc if doc.pk else None, str(exc), owner_id=request.user.pk)
         return Response({"detail": str(exc), "code": "upload_rejected"}, status=422)
     with gateway.timer() as t:
-        pages, confs = engine.extract(checked["mime"], checked["data"])
+        try:
+            pages, confs = engine.extract(checked["mime"], checked["data"])
+        except (OSError, ValueError, KeyError, RuntimeError):
+            return Response({"detail": "Hujjat matni o‘qilmadi. Matnni joylashtiring yoki matnli fayl yuklang."}, status=422)
     text = "\n\n".join(pages)
     det = engine.detect(text)
     doc.filename, doc.mime, doc.size, doc.pages = filename[:255], checked["mime"], len(checked["data"]), checked["pages"]
@@ -239,10 +242,12 @@ class AnalyzeView(APIView):
             return Response(status=404)
         if doc.status != "ready":
             return Response({"detail": "Hujjat tayyor emas"}, status=400)
-        if request.user.plan == "free" and not doc.org_id:
+        if not doc.text.strip():
+            return Response({"detail": "Hujjat matni o‘qilmadi. Matnni joylashtiring yoki matnli fayl yuklang.", "code": "unreadable"}, status=422)
+        if request.user.plan == "free" and not doc.org_id and not (settings.DEBUG and settings.DEMO_MODE):
             month_start = timezone.localdate().replace(day=1)
             used = Analysis.objects.filter(document__owner=request.user, created_at__date__gte=month_start,
-                                           status="done").exclude(document=doc).count()
+                                           status="done").exclude(document=doc).values("document_id").distinct().count()
             if used >= settings.FREE_MONTHLY_ANALYSES and not doc.analyses.exists():
                 return Response({"detail": "Bepul tarifda oyiga 1 ta tahlil. Pro tarif — cheksiz.", "code": "plan_limit"},
                                 status=429)
@@ -285,12 +290,20 @@ def _save_analysis(doc, user, text, started, review):
     analysis.duration_ms = int((time.perf_counter() - started) * 1000)
     analysis.status = "done"
     metrics = analysis.summary.copy()
+    previous = doc.analyses.filter(status="done", summary__gemini__status="done").exclude(pk=analysis.pk).first()
+    if previous and (review is None or review.get("status") not in ("done", "off_topic")):
+        analysis.summary["gemini"] = previous.summary["gemini"]
+        analysis.summary["previous_review"] = True
+        if review:
+            analysis.summary["review_error"] = review["status"]
     if review is not None:
-        analysis.summary["gemini"] = review
+        if not analysis.summary.get("previous_review"):
+            analysis.summary["gemini"] = review
         metrics["review_status"] = review["status"]
     used = bool(review and review["status"] in ("done", "off_topic"))
     out = gateway.record("AI-06", user=user, input_text=f"[document {doc.id}]", output=metrics,
-                         model=settings.GEMINI_MODEL if used else None, llm_used=used,
+                         model=gemini.response_model() if used else None, llm_used=used,
+                         error=("Gemini: " + review["status"]) if review and not used else "",
                          flags=["prompt_injection"] if analysis.summary["injection"] else [],
                          latency_ms=analysis.duration_ms)
     analysis.ai_output = out

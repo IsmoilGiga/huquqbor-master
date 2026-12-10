@@ -1,3 +1,4 @@
+import { EmergencyPanel } from "../../components/Answer";
 import LawyerAvatar from "../../components/LawyerAvatar";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
@@ -11,7 +12,7 @@ import { useT } from "../../lib/i18n";
 import { useAuth } from "../../lib/auth";
 
 const EXAMPLES = [
-  "Ogohlantirmasdan ishdan bo'shatishdi",
+  "Uy sotib olayotganimda meni aldashdi",
   "Uy egasi depozitni qaytarmayapti",
   "Aliment to'lanmayapti",
 ];
@@ -27,12 +28,13 @@ export default function Landing() {
 
   useEffect(() => {
     if (dq.trim().length < 8) { setTri(null); return; }
-    post("/navigator/triage/", { text: dq }).then(setTri).catch(() => setTri(null));
+    let active = true;
+    post("/navigator/triage/", { text: dq }).then(data => { if (active) setTri(data); }).catch(() => { if (active) setTri(null); });
+    return () => { active = false; };
   }, [dq]);
 
   const submit = (e) => {
     e?.preventDefault();
-    if (tri?.urgency === "U3") { go("/emergency"); return; }
     const next = `/app/navigator?q=${encodeURIComponent(q)}`;
     go(user ? next : `/login?next=${encodeURIComponent(next)}`);
   };
@@ -49,7 +51,7 @@ export default function Landing() {
             <form className="askbox" onSubmit={submit}>
               <label htmlFor="hero-q" className="sr-only">{t("Vaziyatingizni yozing")}</label>
               <textarea id="hero-q" value={q} onChange={(e) => setQ(e.target.value)} rows={3}
-                placeholder={t("Masalan: 2 oydan beri oylik berilmayapti")}
+                placeholder={t("Vaziyatingizni oddiy so‘zlar bilan yozing…")}
                 onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) submit(e); }} />
               <div className="bar">
                 <div className="triage-live grow" aria-live="polite">
@@ -63,10 +65,11 @@ export default function Landing() {
                   ) : null}
                 </div>
                 {tri?.urgency === "U3"
-                  ? <Button type="submit" variant="danger" size="lg">{t("Shoshilinch yordamni ochish")}</Button>
+                  ? <Button type="submit" variant="danger" size="lg">{t("Javob olish")}</Button>
                   : <Button type="submit" variant="primary" size="lg" disabled={q.trim().length < 3}>{t("Javob olish")}</Button>}
               </div>
             </form>
+            {tri?.emergency_screen && <EmergencyPanel data={tri.emergency_screen} />}
             <div className="examples">
               {EXAMPLES.map((x) => <button key={x} className="chip" onClick={() => setQ(t(x))}>{t(x)}</button>)}
             </div>

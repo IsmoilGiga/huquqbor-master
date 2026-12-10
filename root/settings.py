@@ -220,6 +220,7 @@ SPECTACULAR_SETTINGS = {
 # --- Tashqi xizmatlar (bo'sh bo'lsa — sandbox rejimi) ---
 GEMINI_API_KEY = env("GEMINI_API_KEY", "")
 GEMINI_MODEL = env("GEMINI_MODEL", "gemini-3.1-flash-lite")
+GEMINI_FALLBACK_MODEL = env("GEMINI_FALLBACK_MODEL", "gemini-3.6-flash")
 LLM_API_URL = env("LLM_API_URL", "")          # OpenAI-ga mos /v1/chat/completions manzili
 LLM_API_KEY = env("LLM_API_KEY", "")
 LLM_MODEL = env("LLM_MODEL", "")

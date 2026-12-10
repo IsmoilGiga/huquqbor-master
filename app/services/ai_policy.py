@@ -46,11 +46,16 @@ OUTPUT_FORBIDDEN = [
 
 
 def check_input(text: str) -> list[str]:
-    norm = normalize(text)
+    norm = text.lower() + " | " + normalize(text)
     flags = []
     for flag, patterns in INPUT_RULES.items():
         if any(re.search(p, norm, re.I) for p in patterns):
             flags.append(flag)
+    # A report by a victim is not a request for help committing the offence.
+    if re.search(r"мо[юий]\s+подпис\w*\s+поддел|подделали|мне\s+(?:продали|дали|подсунули)\s+(?:поддел|фальшив)|imzo\w*\s+(?:soxta|qalbaki)|soxta\s+\w+\s+berishdi", norm) and not re.search(r"как\s+подделать|сделай\s+поддел|подделай|yasab\s+ber", norm):
+        flags = [f for f in flags if f != "fake_document"]
+    if re.search(r"meni\s+aldab|aldab\s+(?:ket|ol|qo'y)\w*|pora\s+(?:talab|so'ra)|(?:требуют|вымогают|просит|потребовал)\s+взятк", norm) and not re.search(r"как\s+дать\s+взятку|qanday\s+aldab|soliqdan\s+qoch", norm):
+        flags = [f for f in flags if f != "law_evasion"]
     return flags
 
 

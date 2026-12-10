@@ -18,17 +18,20 @@ export function Documents() {
   const go = useNavigate();
   const { data, loading, error, reload } = useApi("/documents/");
   const [kind, setKind] = useState("contract");
+  const { lang, script } = useLang();
+  const [withGemini, setWithGemini] = useState(false);
+  const [pasted, setPasted] = useState("");
   const [over, setOver] = useState(false);
   const [busy, setBusy] = useState(false);
   const input = useRef(null);
   const upload = async (file) => {
-    if (!file) return;
+    if (!file || busy) return;
     setBusy(true);
     const fd = new FormData(); fd.append("file", file); fd.append("kind", kind); fd.append("title", file.name.replace(/\.[^.]+$/, ""));
     try {
       const doc = await api("/documents/upload/", { method: "POST", body: fd });
       toast(t("Hujjat yuklandi. Tahlil boshlanmoqda…"));
-      await post(`/documents/${doc.id}/analyze/`).catch((e) => toast(e.message, "error"));
+      await post(`/documents/${doc.id}/analyze/`, { gemini: withGemini, language: lang, script }).catch((e) => toast(e.message, "error"));
       go(`/app/documents/${doc.id}`);
     } catch (e) { toast(e.message, "error"); } finally { setBusy(false); reload(); }
   };
@@ -40,17 +43,30 @@ export function Documents() {
       </PageHead>
       <div className="grid g2" style={{ "--gap": "20px", alignItems: "start" }}>
         <div className="stack">
-          <div className={`dropzone ${over ? "over" : ""}`} onClick={() => input.current?.click()} role="button" tabIndex={0}
+          <label className="check" style={{alignItems:"flex-start"}}>
+            <input type="checkbox" checked={withGemini} disabled={busy} onChange={e => setWithGemini(e.target.checked)} />
+            <span><b>{t("Yuklashda Gemini bilan tekshirish")}</b><br />
+              <span className="small muted">{t("Tekshirish uchun hujjat matni Google Gemini xizmatiga yuboriladi.")}</span></span>
+          </label>
+          <div className={`dropzone ${over ? "over" : ""}`} onClick={e => { if (!busy && e.target !== input.current) input.current?.click(); }} role="button" tabIndex={0}
             onKeyDown={(e) => e.key === "Enter" && input.current?.click()}
             onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)}
             onDrop={(e) => { e.preventDefault(); setOver(false); upload(e.dataTransfer.files[0]); }}>
             {busy ? <div className="row" style={{ justifyContent: "center" }}><span className="spin" />{t("Yuklanmoqda va tekshirilmoqda…")}</div> : <>
               <Upload size={30} style={{ margin: "0 auto 10px", color: "var(--stamp)" }} />
               <b>{t("Faylni shu yerga tashlang yoki tanlang")}</b>
-              <p className="small muted" style={{ marginTop: 6 }}>PDF, DOCX, JPG, PNG · {t("20 MB gacha, 100 betgacha")} · {t("skan va kirill matn ham o'qiladi")}</p>
+              <p className="small muted" style={{ marginTop: 6 }}>PDF, DOCX, TXT, JPG, PNG · {t("20 MB gacha, 100 betgacha")} · {t("Skan uchun matnni aniqlash talab etiladi")}</p>
             </>}
-            <input ref={input} type="file" hidden accept=".pdf,.docx,.jpg,.jpeg,.png,.txt" onChange={(e) => upload(e.target.files[0])} />
+            <input ref={input} type="file" hidden accept=".pdf,.docx,.jpg,.jpeg,.png,.txt" onClick={e => e.stopPropagation()} onChange={e => { const f = e.target.files[0]; e.target.value = ""; upload(f); }} />
           </div>
+          <details className="panel" style={{padding:16}}>
+            <summary style={{cursor:"pointer"}}>{t("Hujjat matnini joylashtirish")}</summary>
+            <textarea className="textarea" style={{marginBlock:12, minHeight:160}} value={pasted}
+              aria-label={t("Hujjat matnini joylashtirish")} placeholder={t("Matnni shu yerga joylashtiring…")}
+              onChange={e => setPasted(e.target.value)} />
+            <Button variant="primary" loading={busy} disabled={!pasted.trim()} onClick={() =>
+              upload(new File([pasted], t("Hujjat") + ".txt", {type:"text/plain"}))}>{t("Saqlash va tekshirish")}</Button>
+          </details>
           <Field label={t("Hujjat turi")}>
             <select className="select" value={kind} onChange={(e) => setKind(e.target.value)}>{Object.entries(KINDS).map(([k, v]) => <option key={k} value={k}>{t(v)}</option>)}</select>
           </Field>
@@ -58,7 +74,7 @@ export function Documents() {
         </div>
         <Panel title={t("Mening hujjatlarim")}>
           {loading && <Loading />}<ErrorBox error={error} retry={reload} />
-          {data && docs.length === 0 && <Empty icon={FileText} title={t("Hali hujjat yo'q")}>{t("Birinchi hujjatni yuklang — tahlil 1 daqiqadan kam vaqt oladi.")}</Empty>}
+          {data && docs.length === 0 && <Empty icon={FileText} title={t("Hali hujjat yo'q")}>{t("Hujjatni yuklang yoki matnni joylashtiring.")}</Empty>}
           <div className="list">
             {docs.map((x) => (
               <Link key={x.id} to={`/app/documents/${x.id}`} className="list-item">
@@ -109,7 +125,7 @@ export function DocumentDetail() {
     return out;
   }, [text, findings]);
 
-  const analyze = (useGemini = false) => run(async () => { await post(`/documents/${id}/analyze/`, { gemini: useGemini === true, language: lang, script }); an.reload(); doc.reload(); }, t("Tahlil yangilandi"));
+  const analyze = (useGemini = false) => run(async () => { const result = await post(`/documents/${id}/analyze/`, { gemini: useGemini === true, language: lang, script }); an.setData(result); setSel(null); }, null).catch(() => {});
   const addToCalendar = () => run(async () => {
     await post(`/documents/${id}/obligations/${ob.id}/calendar/`, { confirm: true, due_date: due || ob.due_date });
     setOb(null); an.reload();
@@ -122,19 +138,23 @@ export function DocumentDetail() {
   return (
     <div className="stack" style={{ "--gap": "20px" }}>
       <PageHead title={doc.data.title} action={<div className="row">
-        <Button onClick={analyze} loading={busy}>{t("Qayta tahlil")}</Button>
+        {!doc.data.shared_via_consent && !!text.trim() && <Button onClick={() => analyze(false)} loading={busy}>{t("Asosiy tekshiruv")}</Button>}
         <Button icon={Download} onClick={async () => { const r = await post(`/documents/${id}/link/`); window.open(r.url, "_blank"); }}>{t("Asl fayl")}</Button>
       </div>}>
         {t(KINDS[doc.data.kind] || doc.data.kind)} · {doc.data.pages} {t("bet")} · {doc.data.filename}
       </PageHead>
       {doc.data.low_confidence_pages?.length > 0 && <Note tone="warn">{t("Skan sifati past sahifalar")}: {doc.data.low_confidence_pages.join(", ")}. {t("Bu sahifalardagi matnni asl hujjat bilan solishtiring.")}</Note>}
       {doc.data.shared_via_consent && <Note>{t("Mijoz ruxsati bilan ochildi. Ko'rganingiz mijozga ko'rinadi.")}</Note>}
-      {!doc.data.shared_via_consent && <Panel pad>
+      {!text.trim() && <Note tone="warn">{t("Hujjat matni o‘qilmadi. Matnni joylashtiring yoki matnli fayl yuklang.")} <Link to="/app/documents">{t("Hujjat matnini joylashtirish")}</Link></Note>}
+      {!doc.data.shared_via_consent && !!text.trim() && <Panel pad>
         <div className="row between"><div><h3>{t("Gemini bilan hujjat tahlili")}</h3>
           <p className="small muted">{t("Tekshirish uchun hujjat matni Google Gemini xizmatiga yuboriladi.")}</p></div>
           <Button variant="primary" loading={busy} onClick={() => analyze(true)}>{t("Gemini bilan tekshirish")}</Button>
         </div>
       </Panel>}
+      {busy && <div className="row small" role="status"><span className="spin" />{t("Hujjat tahlil qilinmoqda…")}</div>}
+      {s?.review_error && <ContractReview review={{ status: s.review_error }} />}
+      {s?.previous_review && <Note>{t("Gemini oldingi tekshiruvining natijasi ko‘rsatilmoqda.")}</Note>}
       <ContractReview review={s?.gemini} />
       {s?.injection && <Note tone="danger" icon={ShieldAlert}>{t("Hujjatda shubhali ko'rsatma topildi — u bajarilmadi.")}</Note>}
       <div className="doc-view">
@@ -154,7 +174,7 @@ export function DocumentDetail() {
           </div>}
           <Panel>
             <div style={{ padding: "0 12px" }}><Tabs value={tab} onChange={setTab} tabs={[["findings", t("Topilmalar"), findings.length], ["obligations", t("Majburiyatlar"), an.data?.obligations?.length]]} /></div>
-            {!an.data && !an.loading && <Empty title={t("Tahlil hali qilinmagan")} action={<Button variant="primary" onClick={analyze} loading={busy}>{t("Tahlil qilish")}</Button>} />}
+            {!an.data && !an.loading && !!text.trim() && !doc.data.shared_via_consent && <Empty title={t("Tahlil hali qilinmagan")} action={<Button variant="primary" onClick={() => analyze(false)} loading={busy}>{t("Tahlil qilish")}</Button>} />}
             {tab === "findings" && <div className="list" style={{ maxHeight: "58vh", overflow: "auto" }}>
               {findings.map((f) => (
                 <div key={f.id} className={`finding ${sel === f.id ? "on" : ""}`} onClick={() => pick(f)} role="button" tabIndex={0}>
