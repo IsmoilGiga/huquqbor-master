@@ -3,6 +3,7 @@ import { uzbekExplanation } from "../lib/uz";
 import { Note, Panel } from "./ui";
 
 const STATUS = {
+  language: "Tanlangan tilda natija olish uchun hujjatni Gemini bilan qayta tekshiring.",
   overloaded: "Gemini serverlari band. Birozdan keyin qayta urinib ko‘ring.",
   credentials: "Gemini API kalitini qabul qilmadi. Server sozlamalarini tekshiring.",
   quota: "Gemini so‘rovlar chegarasiga yetdi. Keyinroq qayta urinib ko‘ring.",
@@ -20,6 +21,13 @@ export default function ContractReview({ review }) {
   if (!review) return null;
   const display = value => lang === "uz" && review.language?.startsWith("uz-") ? uzbekExplanation(value, script) : value;
   if (review.status !== "done") return <Note tone="warn">{t(STATUS[review.status])}</Note>;
+  // Old analyses can have a language label that did not match the returned prose.
+  const prose = [review.summary, ...review.items.flatMap(({ effect, risk, clarify, beneficiary, burdened }) =>
+    [effect, risk, clarify, beneficiary, burdened])].filter(Boolean).join(" ");
+  const mismatch = lang === "ru"
+    ? review.language !== "ru" || /[a-z]{2,}|[ўқғҳ]/i.test(prose)
+    : !review.language?.startsWith("uz-") || /\b(the|seller|buyer|contract|shall|payment|delivery)\b/i.test(prose);
+  if (mismatch) return <Note tone="warn">{t(STATUS.language)}</Note>;
   const groups = new Map();
   for (const item of review.items) {
     const title = display(item.beneficiary) || t("Ustunlik aniq emas");

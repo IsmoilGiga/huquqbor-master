@@ -1,0 +1,73 @@
+.site-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  user-select: none;
+  background: radial-gradient(ellipse at center, var(--surface) 12%, var(--paper) 90%);
+  animation: hb-intro-exit 1.7s ease-in-out both;
+}
+.site-intro-brand {
+  display: grid;
+  justify-items: center;
+  gap: clamp(10px, 2.2vmin, 18px);
+  animation: hb-intro-lift .354s ease-in 1.346s forwards;
+}
+.site-intro-seal {
+  position: relative;
+  width: clamp(68px, 19vmin, 104px);
+  aspect-ratio: 1;
+}
+.site-intro-seal::before {
+  content: "";
+  position: absolute;
+  inset: 4%;
+  border-radius: 50%;
+  border: 1px solid var(--stamp);
+  animation: hb-intro-ring .626s ease-out .306s both;
+}
+.site-intro-seal svg {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 7px 10px rgb(31 43 166 / 17%));
+  animation: hb-intro-press .544s cubic-bezier(.22,.74,.28,1) both;
+}
+.site-intro-seal path {
+  stroke-dasharray: 36;
+  animation: hb-intro-check .422s ease-out .34s both;
+}
+.site-intro-brand span {
+  color: var(--ink);
+  font: 700 clamp(30px, 8vmin, 44px)/1.2 var(--serif);
+  letter-spacing: -.035em;
+  animation: hb-intro-word .49s cubic-bezier(.2,.75,.25,1) .449s both;
+}
+@keyframes hb-intro-press {
+  from { opacity: 0; transform: scale(1.32) rotate(-12deg); }
+  62% { opacity: 1; transform: scale(.95) rotate(1deg); }
+  to { opacity: 1; transform: scale(1) rotate(0); }
+}
+@keyframes hb-intro-ring {
+  from { opacity: .32; transform: scale(.95); }
+  to { opacity: 0; transform: scale(1.54); }
+}
+@keyframes hb-intro-check {
+  from { stroke-dashoffset: 36; opacity: 0; }
+  12% { opacity: 1; }
+  to { stroke-dashoffset: 0; opacity: 1; }
+}
+@keyframes hb-intro-word {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes hb-intro-lift { to { transform: translateY(-8px); opacity: 0; } }
+@keyframes hb-intro-exit {
+  0%, 79.2% { opacity: 1; }
+  100% { opacity: 0; visibility: hidden; }
+}
+@media (prefers-reduced-motion: reduce), print {
+  .site-intro { display: none; }
+}
+

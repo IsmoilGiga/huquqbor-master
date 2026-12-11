@@ -1,0 +1,159 @@
+/* Only the directory owns the remaining height below the site header. */
+.directory-page {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+}
+.directory-page.wrap {
+  height: calc(100vh - 69px);
+  height: calc(100dvh - 69px);
+  padding-block: clamp(14px, 2.5vh, 28px) 16px;
+}
+.content:has(> .directory-page) {
+  height: calc(100vh - 64px);
+  height: calc(100dvh - 64px);
+  padding-block: clamp(14px, 2.5vh, 24px) 16px;
+}
+.app:has(.directory-page),
+.app:has(.directory-page) .side { min-height: 0; height: 100dvh; }
+.directory-page .page-head { align-items: center; flex-wrap: nowrap; margin-bottom: 18px; }
+.directory-page .page-head h1 { font-size: clamp(1.5rem, 3vw, 2.1rem); }
+.directory-page .page-head p { font-size: var(--fs-sm); }
+.directory-count { padding: 4px 6px; border-radius: 8px; color: var(--stamp); background: var(--stamp-tint); }
+.directory-layout {
+  --filter-width: clamp(302px, 26vw, 324px);
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: var(--filter-width) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 22px;
+  container: directory / size;
+  overflow: clip;
+}
+.directory-filters { align-self: start; width: var(--filter-width); }
+.directory-layout[data-compact] { grid-template-columns: minmax(0, 1fr); }
+/* Keep the full form measurable when switching back from the dialog. */
+.directory-layout[data-compact] .directory-filters { position: absolute; top: 0; left: 0; visibility: hidden; }
+.directory-filters .panel-head { padding: 12px 16px; }
+.directory-filter-title { display: flex; align-items: center; gap: 9px; }
+.directory-filter-title svg { color: var(--stamp); }
+.directory-fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.directory-filters .directory-fields { padding: 16px 18px 18px; }
+.directory-fields .field { min-width: 0; gap: 5px; }
+.directory-fields .check { align-items: flex-start; line-height: 1.45; }
+.directory-fields .check input { flex: none; margin: 2px 0 0; }
+.directory-fields .hint { line-height: 1.45; }
+.directory-actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+@container directory (max-height: 640px) {
+  .directory-filters .panel-head { padding: 8px 14px; }
+  .directory-filters .directory-fields {
+    padding: 12px 14px 14px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 10px 12px;
+  }
+  .directory-filters .directory-fields > * { grid-column: 1 / -1; }
+  .directory-filters .directory-fields > :nth-child(2) { grid-area: 3 / 1; }
+  .directory-filters .directory-fields > :nth-child(4) { grid-area: 3 / 2; }
+  .directory-filters .field { gap: 3px; align-self: end; }
+  .directory-filters :is(.select, .input) { min-height: 38px; padding: 7px 9px; font-size: var(--fs-sm); }
+}
+.directory-results {
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-gutter: stable;
+  scrollbar-color: var(--rule-2) transparent;
+  padding: 0 8px 8px 0;
+  scroll-padding-block: 14px;
+  container: results / inline-size;
+}
+.directory-results:focus-visible { outline: 2px solid var(--stamp); outline-offset: -2px; }
+.directory-results > * + * { margin-top: 16px; }
+.directory-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(196px, 28%);
+  grid-template-areas: "identity booking" "details booking";
+  align-items: start;
+  gap: 16px 24px;
+  padding: 22px;
+  overflow-wrap: anywhere;
+}
+.directory-identity { grid-area: identity; display: flex; align-items: center; gap: 16px; }
+.directory-name { min-width: 0; }
+.directory-name a { color: inherit; text-decoration: none; }
+.directory-name a:hover { color: var(--stamp); text-decoration: underline; }
+.directory-rating, .directory-rating span, .directory-badges { display: flex; flex-wrap: wrap; align-items: center; }
+.directory-rating { gap: 4px 14px; margin-top: 8px; color: var(--ink-2); }
+.directory-rating span:first-child { gap: 5px; font-weight: 600; color: var(--ink); }
+.directory-rating svg { fill: var(--gold); color: var(--gold); }
+.directory-details { grid-area: details; display: grid; gap: 10px; line-height: 1.6; }
+.directory-badges { gap: 7px; }
+.directory-badges .badge { white-space: normal; height: auto; min-height: 25px; padding-block: 4px; line-height: 1.25; }
+.directory-reasons {
+  display: flex; flex-wrap: wrap; gap: 6px 16px;
+  list-style: none; padding: 0; margin: 2px 0 0;
+  font-size: var(--fs-sm); color: var(--ink-2);
+}
+.directory-reasons li { display: flex; gap: 7px; }
+.directory-reasons li::before { content: "✓"; color: var(--ok); font-weight: 700; }
+.directory-booking {
+  grid-area: booking;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 20px;
+  border-left: 1px solid var(--rule);
+  padding-left: 22px;
+}
+.directory-booking .btn { white-space: normal; padding: 10px 12px; line-height: 1.35; text-align: center; }
+.directory-terms { display: grid; gap: 14px; }
+.directory-terms strong, .directory-guide strong { font-size: var(--fs-lg); line-height: 1.35; }
+.directory-time, .directory-ranking { display: flex; gap: 8px; color: var(--ink-2); }
+.directory-time svg, .directory-ranking svg { flex: none; margin-top: 3px; color: var(--ink-3); }
+.directory-time time { display: block; margin-top: 3px; font-weight: 600; }
+.directory-guide { display: grid; gap: 8px; }
+.directory-ranking { padding: 2px 4px 12px; }
+.directory-results .footer { padding-block: 24px; border-radius: var(--r-lg); }
+@container results (max-width: 660px) {
+  .directory-card { grid-template-columns: minmax(0, 1fr); grid-template-areas: "identity" "details" "booking"; padding: 18px; }
+  .directory-booking {
+    flex-direction: row; align-items: center; justify-content: space-between;
+    gap: 14px; flex-wrap: wrap; border-left: none; padding-left: 0;
+    border-top: 1px solid var(--rule); padding-top: 16px;
+  }
+  .directory-terms { gap: 8px; }
+  .directory-identity .lawyer-face { --size: 64px !important; }
+}
+@container results (max-width: 425px) {
+  .directory-card { padding: 16px; gap: 14px; }
+  .directory-identity { gap: 12px; align-items: flex-start; }
+  .directory-identity .lawyer-face { --size: 54px !important; }
+  .directory-name h3 { font-size: 1.125rem; }
+  .directory-rating { font-size: var(--fs-xs); gap: 3px 10px; }
+  .directory-booking .btn { width: 100%; }
+}
+@media (max-width: 920px) {
+  .content:has(> .directory-page) { padding-bottom: calc(78px + env(safe-area-inset-bottom)); }
+}
+@media (max-height: 750px), (max-width: 640px) {
+  .directory-page .page-head { margin-bottom: 12px; gap: 10px; }
+  .directory-page .page-head h1 { font-size: clamp(1.2rem, 3vw, 1.75rem); }
+  .directory-page .page-head p { margin-top: 4px; }
+}
+@media (max-width: 640px) {
+  .directory-page .page-head { flex-wrap: wrap; }
+  .directory-page .page-head > div { flex: 1 1 185px; }
+  .directory-page .page-head .btn { padding-inline: 10px; }
+  .directory-results { padding-right: 0; scrollbar-gutter: auto; }
+}
+@media (max-height: 520px) {
+  .directory-page .page-head p { display: none; }
+  .directory-page .page-head { margin-bottom: 8px; }
+  .directory-page.wrap, .content:has(> .directory-page) { padding-top: 8px; }
+}

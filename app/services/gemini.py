@@ -255,6 +255,8 @@ def generate_json(instruction, payload, schema):
         except (httpx.HTTPError, ValueError, TypeError, KeyError, IndexError, AttributeError) as exc:
             log.warning("Gemini %s: invalid response (%s)", model, type(exc).__name__)
             raise GeminiError from exc
+        if is_doc and reason in ("overloaded", "timeout"):
+            cache.set("hb:gemini:busy:" + model, True, timeout=90)
         failed.add(model)
         log.warning("Gemini %s attempt %d: %s", model, attempt + 1, status or reason)
         if retry_after:

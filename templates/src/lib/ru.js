@@ -1,6 +1,19 @@
 // Rus tili lug'ati: kalit — o'zbekcha (lotin) matn, qiymat — ruscha tarjima.
 // Yangi matn qo'shsangiz, shu yerga tarjimasini ham yozing.
 export const RU = {
+ "Tanlangan tilda natija olish uchun hujjatni Gemini bilan qayta tekshiring.": "Чтобы получить ответ на выбранном языке, повторно нажмите «Проверить в Gemini».",
+ "Qo'shimcha to'lov": "Дополнительный платёж",
+ "Asosiy narxdan tashqari alohida to'lov ko'rsatilgan.": "В договоре предусмотрен отдельный платёж сверх основной цены.",
+ "Yakuniy summa va to'lov asosini yozma ravishda aniqlang.": "Уточните итоговую сумму и основание дополнительного платежа.",
+ "Yetkazishdagi xavf xaridorga o'tadi": "Риск при перевозке переходит к покупателю",
+ "Xaridor tovarni olmasidan oldin yo'qotish yoki shikastlanish xavfini zimmasiga oladi.": "Покупатель принимает риск утраты или повреждения ещё до получения товара.",
+ "Xavf xaridor tovarni olganda o'tishini kelishib oling.": "Согласуйте переход риска при фактическом получении товара.",
+ "Jo'natish yetkazib berish deb hisoblanadi": "Срок доставки считают по моменту отправки",
+ "Yetkazish muddati tovar xaridorga yetib kelgan paytga emas, tashuvchiga topshirilgan paytga bog'langan.": "Для соблюдения срока достаточно передать товар перевозчику. Покупатель может получить товар позднее.",
+ "Muddatni tovar xaridorga yetkazilgan vaqtga bog'lang.": "Свяжите соблюдение срока с доставкой товара покупателю.",
+ "To'lov qaytarilmaydi": "Невозвратный платёж",
+ "Shartnomada ayrim to'lovlar qaytarilmasligi ko'rsatilgan.": "Договор исключает возврат указанного платежа.",
+ "Tovar mos kelmasa yoki yetkazilmasa, qaysi summalar qaytarilishini kelishib oling.": "Уточните, какие суммы вернут при недоставке или несоответствии товара.",
  "Filtrlarni tozalash": "Сбросить",
  "Eng yaqin bo'sh vaqt": "Ближайшая запись",
  "Bo'sh vaqt yo'q": "Свободных мест нет",
