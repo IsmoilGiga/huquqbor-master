@@ -20,6 +20,8 @@ pytesseract>=0.3.10
 pillow>=10.4
 aiogram>=3.10
 asgiref>=3.8
+gunicorn
+
 
 # Testlar (python manage.py test emas, pytest ishlatiladi)
 pytest>=8
