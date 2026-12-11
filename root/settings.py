@@ -68,7 +68,7 @@ FIELD_ENCRYPTION_KEY = env("FIELD_ENCRYPTION_KEY", "")  # bo'sh bo'lsa (faqat de
 if not FIELD_ENCRYPTION_KEY and not (DEBUG or TESTING or DEMO_MODE):
     raise ImproperlyConfigured("FIELD_ENCRYPTION_KEY berilmagan (production rejimi).")
 
-ALLOWED_HOSTS = [h.strip() for h in (env("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,testserver") or "").split(",") if h.strip()]
+ALLOWED_HOSTS = [h.strip() for h in (env("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,testserver") or "").split(",") if h.strip() or 'huquqbor-master.onrender.com']
 CSRF_TRUSTED_ORIGINS = [o.strip() for o in (env("DJANGO_CSRF_TRUSTED_ORIGINS", "") or "").split(",") if o.strip()]
 CORS_ALLOWED_ORIGINS = [o.strip() for o in (env("CORS_ALLOWED_ORIGINS", "http://localhost:5173") or "").split(",") if o.strip()]
 PUBLIC_URL = env("PUBLIC_URL", "http://127.0.0.1:8000")
