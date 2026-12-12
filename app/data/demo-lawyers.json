@@ -1,0 +1,638 @@
+[
+  {
+    "phone": "+998901000001",
+    "name": "Rustam Mirzayev",
+    "profile": {
+      "license_no": "ADV-0001",
+      "license_date": "2014-06-01",
+      "certificate_no": "GUV-0001",
+      "provider_type": "advokat",
+      "areas": [
+        "labor",
+        "procedure"
+      ],
+      "langs": [
+        "uz",
+        "ru"
+      ],
+      "regions": [
+        "Toshkent"
+      ],
+      "headline": "Mehnat nizolari: ishga tiklash va ish haqi undirish",
+      "bio": "12 yillik amaliyot. Ishdan noqonuniy bo'shatish, ish haqi qarzi va mehnat inspeksiyasiga murojaatlar bo'yicha 300 dan ortiq ish.",
+      "education": "TDYU, xalqaro huquq magistri",
+      "experience_years": 12,
+      "office_address": "Toshkent sh., Yunusobod t., Amir Temur ko'ch., 108",
+      "phone_public": "+998901000001",
+      "accepts_urgent": false,
+      "status": "verified",
+      "verified_at": "2026-11-26T12:16:47.238Z",
+      "next_check_at": "2026-12-26T12:16:47.238Z",
+      "avatar_color": "#2D3FD3",
+      "rating": 4.67,
+      "reviews_count": 3,
+      "completed_count": 43,
+      "response_minutes": 15,
+      "is_demo": true
+    },
+    "formation": {
+      "name": "\"Adolat\" advokatlik byurosi",
+      "kind": "byuro",
+      "region": "Toshkent",
+      "address": "Toshkent sh., Yunusobod t., Amir Temur ko'ch., 108",
+      "is_demo": true
+    },
+    "packages": [
+      {
+        "title": "Onlayn maslahat — 30 daqiqa",
+        "duration_min": 30,
+        "price": 200000,
+        "scope": "Vaziyatni tahlil qilish, huquqlar va keyingi qadamlarni tushuntirish.",
+        "includes": [
+          "Brief bilan oldindan tanishish",
+          "Yozma xulosa va harakat rejasi"
+        ],
+        "modes": [
+          "video",
+          "phone",
+          "chat"
+        ],
+        "is_urgent": false,
+        "requires_agreement": false,
+        "active": true
+      },
+      {
+        "title": "Hujjat tahlili + maslahat — 60 daqiqa",
+        "duration_min": 60,
+        "price": 400000,
+        "scope": "Shartnoma, buyruq yoki sud hujjatini ko'rib chiqish va maslahat.",
+        "includes": [
+          "Hujjatdagi xavflar ro'yxati",
+          "Tuzatish takliflari"
+        ],
+        "modes": [
+          "video",
+          "office"
+        ],
+        "is_urgent": false,
+        "requires_agreement": false,
+        "active": true
+      },
+      {
+        "title": "Sudda vakillik (birinchi instansiya)",
+        "duration_min": 60,
+        "price": 3000000,
+        "scope": "Da'vo arizasini tayyorlash va birinchi instansiya sudida vakillik.",
+        "includes": [
+          "Yozma shartnoma",
+          "Ishonchnoma yoki order"
+        ],
+        "modes": [
+          "office"
+        ],
+        "is_urgent": false,
+        "requires_agreement": true,
+        "active": true
+      }
+    ]
+  },
+  {
+    "phone": "+998901000002",
+    "name": "Malika Yusupova",
+    "profile": {
+      "license_no": "ADV-0002",
+      "license_date": "2017-06-01",
+      "certificate_no": "GUV-0002",
+      "provider_type": "advokat",
+      "areas": [
+        "family",
+        "housing"
+      ],
+      "langs": [
+        "uz",
+        "ru"
+      ],
+      "regions": [
+        "Toshkent"
+      ],
+      "headline": "Oilaviy nizolar: ajrim, aliment, bolaning yashash joyi",
+      "bio": "Oila huquqi bo'yicha mediatsiya va sud jarayonlari. Muloyim, tushunarli tushuntiraman.",
+      "education": "TDYU, fuqarolik huquqi",
+      "experience_years": 9,
+      "office_address": "Toshkent sh., Yunusobod t., Amir Temur ko'ch., 108",
+      "phone_public": "+998901000002",
+      "accepts_urgent": false,
+      "status": "verified",
+      "verified_at": "2026-11-26T12:16:47.238Z",
+      "next_check_at": "2026-12-26T12:16:47.238Z",
+      "avatar_color": "#C2410C",
+      "rating": 4.67,
+      "reviews_count": 3,
+      "completed_count": 59,
+      "response_minutes": 48,
+      "is_demo": true
+    },
+    "formation": {
+      "name": "\"Adolat\" advokatlik byurosi",
+      "kind": "byuro",
+      "region": "Toshkent",
+      "address": "Toshkent sh., Yunusobod t., Amir Temur ko'ch., 108",
+      "is_demo": true
+    },
+    "packages": [
+      {
+        "title": "Onlayn maslahat — 30 daqiqa",
+        "duration_min": 30,
+        "price": 180000,
+        "scope": "Vaziyatni tahlil qilish, huquqlar va keyingi qadamlarni tushuntirish.",
+        "includes": [
+          "Brief bilan oldindan tanishish",
+          "Yozma xulosa va harakat rejasi"
+        ],
+        "modes": [
+          "video",
+          "phone",
+          "chat"
+        ],
+        "is_urgent": false,
+        "requires_agreement": false,
+        "active": true
+      },
+      {
+        "title": "Hujjat tahlili + maslahat — 60 daqiqa",
+        "duration_min": 60,
+        "price": 360000,
+        "scope": "Shartnoma, buyruq yoki sud hujjatini ko'rib chiqish va maslahat.",
+        "includes": [
+          "Hujjatdagi xavflar ro'yxati",
+          "Tuzatish takliflari"
+        ],
+        "modes": [
+          "video",
+          "office"
+        ],
+        "is_urgent": false,
+        "requires_agreement": false,
+        "active": true
+      },
+      {
+        "title": "Sudda vakillik (birinchi instansiya)",
+        "duration_min": 60,
+        "price": 2700000,
+        "scope": "Da'vo arizasini tayyorlash va birinchi instansiya sudida vakillik.",
+        "includes": [
+          "Yozma shartnoma",
+          "Ishonchnoma yoki order"
+        ],
+        "modes": [
+          "office"
+        ],
+        "is_urgent": false,
+        "requires_agreement": true,
+        "active": true
+      }
+    ]
+  },
+  {
+    "phone": "+998901000003",
+    "name": "Jasur Tursunov",
+    "profile": {
+      "license_no": "ADV-0003",
+      "license_date": "2011-06-01",
+      "certificate_no": "GUV-0003",
+      "provider_type": "advokat",
+      "areas": [
+        "business",
+        "consumer"
+      ],
+      "langs": [
+        "uz",
+        "ru",
+        "en"
+      ],
+      "regions": [
+        "Toshkent"
+      ],
+      "headline": "Biznes shartnomalari, talabnomalar va iqtisodiy nizolar",
+      "bio": "Kichik va o'rta biznes uchun shartnomalar ekspertizasi, kontragent bilan nizolar, abonent yuridik xizmat.",
+      "education": "TDYU; LLM (Westminster)",
+      "experience_years": 15,
+      "office_address": "Toshkent sh., Mirobod t., Oybek ko'ch., 24",
+      "phone_public": "+998901000003",
+      "accepts_urgent": false,
+      "status": "verified",
+      "verified_at": "2026-11-26T12:16:47.238Z",
+      "next_check_at": "2026-12-26T12:16:47.238Z",
+      "avatar_color": "#0F766E",
+      "rating": 4.6,
+      "reviews_count": 5,
+      "completed_count": 47,
+      "response_minutes": 60,
+      "is_demo": true
+    },
+    "formation": {
+      "name": "\"Lex Partners\" advokatlik firmasi",
+      "kind": "firma",
+      "region": "Toshkent",
+      "address": "Toshkent sh., Mirobod t., Oybek ko'ch., 24",
+      "is_demo": true
+    },
+    "packages": [
+      {
+        "title": "Onlayn maslahat — 30 daqiqa",
+        "duration_min": 30,
+        "price": 350000,
+        "scope": "Vaziyatni tahlil qilish, huquqlar va keyingi qadamlarni tushuntirish.",
+        "includes": [
+          "Brief bilan oldindan tanishish",
+          "Yozma xulosa va harakat rejasi"
+        ],
+        "modes": [
+          "video",
+          "phone",
+          "chat"
+        ],
+        "is_urgent": false,
+        "requires_agreement": false,
+        "active": true
+      },
+      {
+        "title": "Hujjat tahlili + maslahat — 60 daqiqa",
+        "duration_min": 60,
+        "price": 700000,
+        "scope": "Shartnoma, buyruq yoki sud hujjatini ko'rib chiqish va maslahat.",
+        "includes": [
+          "Hujjatdagi xavflar ro'yxati",
+          "Tuzatish takliflari"
+        ],
+        "modes": [
+          "video",
+          "office"
+        ],
+        "is_urgent": false,
+        "requires_agreement": false,
+        "active": true
+      },
+      {
+        "title": "Sudda vakillik (birinchi instansiya)",
+        "duration_min": 60,
+        "price": 5250000,
+        "scope": "Da'vo arizasini tayyorlash va birinchi instansiya sudida vakillik.",
+        "includes": [
+          "Yozma shartnoma",
+          "Ishonchnoma yoki order"
+        ],
+        "modes": [
+          "office"
+        ],
+        "is_urgent": false,
+        "requires_agreement": true,
+        "active": true
+      }
+    ]
+  },
+  {
+    "phone": "+998901000004",
+    "name": "Gulnora Saidova",
+    "profile": {
+      "license_no": "ADV-0004",
+      "license_date": "2019-06-01",
+      "certificate_no": "GUV-0004",
+      "provider_type": "advokat",
+      "areas": [
+        "housing",
+        "consumer"
+      ],
+      "langs": [
+        "uz"
+      ],
+      "regions": [
+        "Toshkent",
+        "Toshkent viloyati"
+      ],
+      "headline": "Ijara, uy-joy va iste'molchilar huquqlari",
+      "bio": "Ijarachi va uy egasi o'rtasidagi nizolar, garov pulini qaytarish, sifatsiz tovar bo'yicha talablar.",
+      "education": "TDYU",
+      "experience_years": 7,
+      "office_address": "Toshkent sh., Mirobod t., Oybek ko'ch., 24",
+      "phone_public": "+998901000004",
+      "accepts_urgent": false,
+      "status": "verified",
+      "verified_at": "2026-11-26T12:16:47.238Z",
+      "next_check_at": "2026-12-26T12:16:47.238Z",
+      "avatar_color": "#9333EA",
+      "rating": 4.75,
+      "reviews_count": 4,
+      "completed_count": 83,
+      "response_minutes": 40,
+      "is_demo": true
+    },
+    "formation": {
+      "name": "\"Lex Partners\" advokatlik firmasi",
+      "kind": "firma",
+      "region": "Toshkent",
+      "address": "Toshkent sh., Mirobod t., Oybek ko'ch., 24",
+      "is_demo": true
+    },
+    "packages": [
+      {
+        "title": "Onlayn maslahat — 30 daqiqa",
+        "duration_min": 30,
+        "price": 150000,
+        "scope": "Vaziyatni tahlil qilish, huquqlar va keyingi qadamlarni tushuntirish.",
+        "includes": [
+          "Brief bilan oldindan tanishish",
+          "Yozma xulosa va harakat rejasi"
+        ],
+        "modes": [
+          "video",
+          "phone",
+          "chat"
+        ],
+        "is_urgent": false,
+        "requires_agreement": false,
+        "active": true
+      },
+      {
+        "title": "Hujjat tahlili + maslahat — 60 daqiqa",
+        "duration_min": 60,
+        "price": 300000,
+        "scope": "Shartnoma, buyruq yoki sud hujjatini ko'rib chiqish va maslahat.",
+        "includes": [
+          "Hujjatdagi xavflar ro'yxati",
+          "Tuzatish takliflari"
+        ],
+        "modes": [
+          "video",
+          "office"
+        ],
+        "is_urgent": false,
+        "requires_agreement": false,
+        "active": true
+      },
+      {
+        "title": "Sudda vakillik (birinchi instansiya)",
+        "duration_min": 60,
+        "price": 2250000,
+        "scope": "Da'vo arizasini tayyorlash va birinchi instansiya sudida vakillik.",
+        "includes": [
+          "Yozma shartnoma",
+          "Ishonchnoma yoki order"
+        ],
+        "modes": [
+          "office"
+        ],
+        "is_urgent": false,
+        "requires_agreement": true,
+        "active": true
+      }
+    ]
+  },
+  {
+    "phone": "+998901000005",
+    "name": "Aziz Qodirov",
+    "profile": {
+      "license_no": "ADV-0005",
+      "license_date": "2008-06-01",
+      "certificate_no": "GUV-0005",
+      "provider_type": "advokat",
+      "areas": [
+        "criminal",
+        "procedure"
+      ],
+      "langs": [
+        "uz",
+        "ru"
+      ],
+      "regions": [
+        "Samarqand",
+        "Toshkent"
+      ],
+      "headline": "Jinoyat ishlari bo'yicha himoya, shoshilinch chaqiruv 24/7",
+      "bio": "Ushlab turilganda va tergov bosqichida himoya. Shoshilinch holatlarda telefon orqali darhol bog'lanish.",
+      "education": "TDYU, jinoyat huquqi",
+      "experience_years": 18,
+      "office_address": "Samarqand sh., Registon ko'ch., 5",
+      "phone_public": "+998901000005",
+      "accepts_urgent": true,
+      "status": "verified",
+      "verified_at": "2026-11-26T12:16:47.238Z",
+      "next_check_at": "2026-12-26T12:16:47.238Z",
+      "avatar_color": "#B91C1C",
+      "rating": 4.75,
+      "reviews_count": 4,
+      "completed_count": 63,
+      "response_minutes": 12,
+      "is_demo": true
+    },
+    "formation": {
+      "name": "Samarqand viloyat advokatlar hay'ati",
+      "kind": "hayat",
+      "region": "Samarqand",
+      "address": "Samarqand sh., Registon ko'ch., 5",
+      "is_demo": true
+    },
+    "packages": [
+      {
+        "title": "Onlayn maslahat — 30 daqiqa",
+        "duration_min": 30,
+        "price": 300000,
+        "scope": "Vaziyatni tahlil qilish, huquqlar va keyingi qadamlarni tushuntirish.",
+        "includes": [
+          "Brief bilan oldindan tanishish",
+          "Yozma xulosa va harakat rejasi"
+        ],
+        "modes": [
+          "video",
+          "phone",
+          "chat"
+        ],
+        "is_urgent": false,
+        "requires_agreement": false,
+        "active": true
+      },
+      {
+        "title": "Shoshilinch qo'ng'iroq (U3)",
+        "duration_min": 20,
+        "price": 400000,
+        "scope": "Ushlab turilgan yoki shoshilinch holatda darhol telefon orqali maslahat.",
+        "includes": [
+          "15 daqiqa ichida bog'lanish"
+        ],
+        "modes": [
+          "phone"
+        ],
+        "is_urgent": true,
+        "requires_agreement": false,
+        "active": true
+      },
+      {
+        "title": "Hujjat tahlili + maslahat — 60 daqiqa",
+        "duration_min": 60,
+        "price": 600000,
+        "scope": "Shartnoma, buyruq yoki sud hujjatini ko'rib chiqish va maslahat.",
+        "includes": [
+          "Hujjatdagi xavflar ro'yxati",
+          "Tuzatish takliflari"
+        ],
+        "modes": [
+          "video",
+          "office"
+        ],
+        "is_urgent": false,
+        "requires_agreement": false,
+        "active": true
+      },
+      {
+        "title": "Sudda vakillik (birinchi instansiya)",
+        "duration_min": 60,
+        "price": 4500000,
+        "scope": "Da'vo arizasini tayyorlash va birinchi instansiya sudida vakillik.",
+        "includes": [
+          "Yozma shartnoma",
+          "Ishonchnoma yoki order"
+        ],
+        "modes": [
+          "office"
+        ],
+        "is_urgent": false,
+        "requires_agreement": true,
+        "active": true
+      }
+    ]
+  },
+  {
+    "phone": "+998901000006",
+    "name": "Shahzoda Ergasheva",
+    "profile": {
+      "license_no": "ADV-0006",
+      "license_date": "2021-06-01",
+      "certificate_no": "GUV-0006",
+      "provider_type": "advokat",
+      "areas": [
+        "labor",
+        "family",
+        "legal_aid"
+      ],
+      "langs": [
+        "uz"
+      ],
+      "regions": [
+        "Samarqand"
+      ],
+      "headline": "Mehnat va oila masalalari, pro bono kunlari",
+      "bio": "Har oyning birinchi shanbasida kam ta'minlanganlar uchun bepul maslahat.",
+      "education": "SamDU",
+      "experience_years": 5,
+      "office_address": "Samarqand sh., Registon ko'ch., 5",
+      "phone_public": "+998901000006",
+      "accepts_urgent": false,
+      "status": "verified",
+      "verified_at": "2026-11-26T12:16:47.238Z",
+      "next_check_at": "2026-12-26T12:16:47.238Z",
+      "avatar_color": "#0369A1",
+      "rating": 4.75,
+      "reviews_count": 4,
+      "completed_count": 30,
+      "response_minutes": 60,
+      "is_demo": true
+    },
+    "formation": {
+      "name": "Samarqand viloyat advokatlar hay'ati",
+      "kind": "hayat",
+      "region": "Samarqand",
+      "address": "Samarqand sh., Registon ko'ch., 5",
+      "is_demo": true
+    },
+    "packages": [
+      {
+        "title": "Onlayn maslahat — 30 daqiqa",
+        "duration_min": 30,
+        "price": 120000,
+        "scope": "Vaziyatni tahlil qilish, huquqlar va keyingi qadamlarni tushuntirish.",
+        "includes": [
+          "Brief bilan oldindan tanishish",
+          "Yozma xulosa va harakat rejasi"
+        ],
+        "modes": [
+          "video",
+          "phone",
+          "chat"
+        ],
+        "is_urgent": false,
+        "requires_agreement": false,
+        "active": true
+      },
+      {
+        "title": "Hujjat tahlili + maslahat — 60 daqiqa",
+        "duration_min": 60,
+        "price": 240000,
+        "scope": "Shartnoma, buyruq yoki sud hujjatini ko'rib chiqish va maslahat.",
+        "includes": [
+          "Hujjatdagi xavflar ro'yxati",
+          "Tuzatish takliflari"
+        ],
+        "modes": [
+          "video",
+          "office"
+        ],
+        "is_urgent": false,
+        "requires_agreement": false,
+        "active": true
+      },
+      {
+        "title": "Sudda vakillik (birinchi instansiya)",
+        "duration_min": 60,
+        "price": 1800000,
+        "scope": "Da'vo arizasini tayyorlash va birinchi instansiya sudida vakillik.",
+        "includes": [
+          "Yozma shartnoma",
+          "Ishonchnoma yoki order"
+        ],
+        "modes": [
+          "office"
+        ],
+        "is_urgent": false,
+        "requires_agreement": true,
+        "active": true
+      }
+    ]
+  },
+  {
+    "phone": "+998901000099",
+    "name": "Bekzod Nazarov",
+    "profile": {
+      "license_no": "ADV-0099",
+      "license_date": null,
+      "certificate_no": "",
+      "provider_type": "advokat",
+      "areas": [
+        "civil"
+      ],
+      "langs": [
+        "uz"
+      ],
+      "regions": [
+        "Toshkent"
+      ],
+      "headline": "Fuqarolik nizolari",
+      "bio": "",
+      "education": "",
+      "experience_years": 0,
+      "office_address": "",
+      "phone_public": "",
+      "accepts_urgent": false,
+      "status": "pending",
+      "verified_at": null,
+      "next_check_at": null,
+      "avatar_color": "#3B4BDB",
+      "rating": 0.0,
+      "reviews_count": 0,
+      "completed_count": 0,
+      "response_minutes": 60,
+      "is_demo": true
+    },
+    "formation": null,
+    "packages": []
+  }
+]
